@@ -1,0 +1,6 @@
+{
+  "name": "eSports Turnament",
+  "description": "Free Fire MAX inspired esports tournament platform for 1v1 and 2v2 CS matches with demo virtual coins, leaderboards, Hindi & English support, and verified admin dashboard.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

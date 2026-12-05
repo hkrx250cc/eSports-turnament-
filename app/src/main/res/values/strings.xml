@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">eSports Turnament</string>
+    <string name="app_tagline">PLAY • COMPETE • WIN</string>
+    <string name="cd_app_logo">eSports Turnament Royal Green and Gold Crown Controller Logo</string>
+    <string name="cd_hero_banner">Royal Green and Gold Clash Squad Tactical Arena Banner</string>
+    <string name="cd_tournament_banner">Tournament Mode Banner</string>
+    <string name="cd_back_navigation">Navigate Back</string>
+    <string name="cd_notifications">Notifications</string>
+    <string name="cd_language_switch">Switch Language between English and Hindi</string>
+    <string name="cd_player_avatar">Player Avatar Emblem</string>
+    <string name="cd_copy_clipboard">Copy to clipboard</string>
+    <string name="cd_admin_shield">Verified Admin Shield</string>
+    <string name="cd_demo_coin">Demo Virtual Coin</string>
+    <string name="cd_music_toggle">Toggle background gaming music</string>
+    <string name="cd_vibration_toggle">Toggle vibration feedback</string>
+    <string name="cd_share_referral">Share referral code</string>
+    <string name="cd_open_game">Open official Free Fire MAX app</string>
+</resources>

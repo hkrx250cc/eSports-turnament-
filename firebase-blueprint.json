@@ -1,0 +1,426 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private player or admin account profile with demo virtual coin balance, UID verification, referral tracking, and isolated PII.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "inGameName": { "type": "string" },
+        "freeFireUid": { "type": "string" },
+        "uidVerificationStatus": { "type": "string", "enum": ["UNVERIFIED", "PENDING", "VERIFIED", "REJECTED"] },
+        "uidVerificationNote": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "photoUrl": { "type": "string" },
+        "avatarIndex": { "type": "integer" },
+        "upiPreview": { "type": "string" },
+        "role": { "type": "string", "enum": ["PLAYER", "ADMIN"] },
+        "accountStatus": { "type": "string", "enum": ["ACTIVE", "BANNED"] },
+        "banReason": { "type": "string" },
+        "coinBalance": { "type": "integer" },
+        "matchesPlayed": { "type": "integer" },
+        "matchesWon": { "type": "integer" },
+        "totalKills": { "type": "integer" },
+        "totalEarnedCoins": { "type": "integer" },
+        "killRewardCoins": { "type": "integer" },
+        "referralCode": { "type": "string" },
+        "referredByCode": { "type": "string" },
+        "referredByUid": { "type": "string" },
+        "referralCount": { "type": "integer" },
+        "referralRewardCoins": { "type": "integer" },
+        "preferredLang": { "type": "string", "enum": ["en", "hi"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "displayName", "inGameName", "freeFireUid", "email",
+        "avatarIndex", "role", "accountStatus", "coinBalance",
+        "matchesPlayed", "matchesWon", "totalKills", "totalEarnedCoins",
+        "preferredLang", "createdAt", "updatedAt"
+      ]
+    },
+    "LeaderboardEntry": {
+      "title": "LeaderboardEntry",
+      "description": "Public non-PII player statistics for competitive leaderboard rankings.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "inGameName": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "avatarIndex": { "type": "integer" },
+        "matchesPlayed": { "type": "integer" },
+        "matchesWon": { "type": "integer" },
+        "totalKills": { "type": "integer" },
+        "totalEarnedCoins": { "type": "integer" },
+        "rankPoints": { "type": "integer" },
+        "accountStatus": { "type": "string", "enum": ["ACTIVE", "BANNED"] },
+        "visibility": { "type": "string", "enum": ["PUBLIC"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "displayName", "inGameName", "avatarIndex",
+        "matchesPlayed", "matchesWon", "totalKills", "totalEarnedCoins",
+        "rankPoints", "accountStatus", "visibility", "updatedAt"
+      ]
+    },
+    "Tournament": {
+      "title": "Tournament",
+      "description": "Public 1v1 CS or 2v2 CS esports tournament listing without room credentials.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "titleHi": { "type": "string" },
+        "mode": { "type": "string", "enum": ["SOLO_1V1_CS", "DUO_2V2_CS"] },
+        "mapName": { "type": "string" },
+        "entryType": { "type": "string", "enum": ["FREE", "DEMO_COIN"] },
+        "entryFeeCoins": { "type": "integer" },
+        "prizePoolCoins": { "type": "integer" },
+        "perKillCoins": { "type": "integer" },
+        "maxSlots": { "type": "integer" },
+        "filledSlots": { "type": "integer" },
+        "participantUids": { "type": "array" },
+        "status": { "type": "string", "enum": ["UPCOMING", "LIVE", "COMPLETED", "CANCELLED"] },
+        "scheduledAtMillis": { "type": "integer" },
+        "rulesSummary": { "type": "string" },
+        "bannerType": { "type": "string", "enum": ["ARENA", "DUEL_1V1", "DUO_2V2"] },
+        "winnerUid": { "type": "string" },
+        "winnerName": { "type": "string" },
+        "runnerUpName": { "type": "string" },
+        "roomReady": { "type": "boolean" },
+        "visibility": { "type": "string", "enum": ["PUBLIC"] },
+        "createdByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title", "mode", "mapName", "entryType", "entryFeeCoins",
+        "prizePoolCoins", "perKillCoins", "maxSlots", "filledSlots",
+        "participantUids", "status", "scheduledAtMillis", "rulesSummary",
+        "bannerType", "roomReady", "visibility", "createdByUid",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "RoomSecret": {
+      "title": "RoomSecret",
+      "description": "Protected tournament room ID and password readable only by verified admin or joined participants.",
+      "type": "object",
+      "properties": {
+        "tournamentId": { "type": "string" },
+        "roomId": { "type": "string" },
+        "roomPassword": { "type": "string" },
+        "serverRegion": { "type": "string" },
+        "notes": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["tournamentId", "roomId", "roomPassword", "serverRegion", "updatedAt"]
+    },
+    "TournamentParticipant": {
+      "title": "TournamentParticipant",
+      "description": "Participant registration, match result, and duplicate-proof kill reward flag.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "tournamentId": { "type": "string" },
+        "tournamentTitle": { "type": "string" },
+        "mode": { "type": "string", "enum": ["SOLO_1V1_CS", "DUO_2V2_CS"] },
+        "inGameName": { "type": "string" },
+        "freeFireUid": { "type": "string" },
+        "partnerName": { "type": "string" },
+        "partnerUid": { "type": "string" },
+        "entryFeePaid": { "type": "integer" },
+        "kills": { "type": "integer" },
+        "placement": { "type": "integer" },
+        "prizeWonCoins": { "type": "integer" },
+        "killRewardAwarded": { "type": "boolean" },
+        "killRewardCoins": { "type": "integer" },
+        "resultStatus": { "type": "string", "enum": ["REGISTERED", "WINNER", "RUNNER_UP", "PLAYED", "DISQUALIFIED"] },
+        "joinedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "tournamentId", "tournamentTitle", "mode",
+        "inGameName", "freeFireUid", "entryFeePaid", "kills",
+        "placement", "prizeWonCoins", "resultStatus", "joinedAt", "updatedAt"
+      ]
+    },
+    "MatchHistoryItem": {
+      "title": "MatchHistoryItem",
+      "description": "User-scoped mirror of tournament participation and match results.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "tournamentId": { "type": "string" },
+        "tournamentTitle": { "type": "string" },
+        "mode": { "type": "string", "enum": ["SOLO_1V1_CS", "DUO_2V2_CS"] },
+        "mapName": { "type": "string" },
+        "entryType": { "type": "string", "enum": ["FREE", "DEMO_COIN"] },
+        "entryFeePaid": { "type": "integer" },
+        "kills": { "type": "integer" },
+        "placement": { "type": "integer" },
+        "prizeWonCoins": { "type": "integer" },
+        "killRewardAwarded": { "type": "boolean" },
+        "killRewardCoins": { "type": "integer" },
+        "resultStatus": { "type": "string", "enum": ["REGISTERED", "WINNER", "RUNNER_UP", "PLAYED", "DISQUALIFIED"] },
+        "joinedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "tournamentId", "tournamentTitle", "mode", "mapName",
+        "entryType", "entryFeePaid", "kills", "placement", "prizeWonCoins",
+        "resultStatus", "joinedAt", "updatedAt"
+      ]
+    },
+    "ReferralCode": {
+      "title": "ReferralCode",
+      "description": "Public non-PII unique referral code index mapping code to owner UID.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "ownerIgn": { "type": "string" },
+        "visibility": { "type": "string", "enum": ["PUBLIC"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "ownerUid", "ownerIgn", "visibility", "createdAt", "updatedAt"]
+    },
+    "ReferralRecord": {
+      "title": "ReferralRecord",
+      "description": "One-per-player referral claim (doc ID = referredUid) awarding 10 virtual demo coins after verified admin approval.",
+      "type": "object",
+      "properties": {
+        "referredUid": { "type": "string" },
+        "referredIgn": { "type": "string" },
+        "referredEmail": { "type": "string" },
+        "referrerUid": { "type": "string" },
+        "referrerIgn": { "type": "string" },
+        "referralCode": { "type": "string" },
+        "rewardCoins": { "type": "integer" },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "adminNote": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "referredUid", "referredIgn", "referredEmail", "referrerUid",
+        "referrerIgn", "referralCode", "rewardCoins", "status",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "KillRewardRecord": {
+      "title": "KillRewardRecord",
+      "description": "Immutable anti-fraud verified kill payout record (doc ID = tournamentId_userId) awarding 10 demo coins per verified kill.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "tournamentId": { "type": "string" },
+        "tournamentTitle": { "type": "string" },
+        "inGameName": { "type": "string" },
+        "freeFireUid": { "type": "string" },
+        "verifiedKills": { "type": "integer" },
+        "coinsPerKill": { "type": "integer" },
+        "totalCoinsAwarded": { "type": "integer" },
+        "verifiedByUid": { "type": "string" },
+        "verifiedByEmail": { "type": "string" },
+        "note": { "type": "string" },
+        "locked": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "tournamentId", "tournamentTitle", "inGameName",
+        "freeFireUid", "verifiedKills", "coinsPerKill", "totalCoinsAwarded",
+        "verifiedByUid", "verifiedByEmail", "locked", "createdAt"
+      ]
+    },
+    "AdvertisementItem": {
+      "title": "AdvertisementItem",
+      "description": "Transparent community sponsor or AdMob-pending rewarded demo advertisement entry.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "titleHi": { "type": "string" },
+        "description": { "type": "string" },
+        "descriptionHi": { "type": "string" },
+        "placement": { "type": "string", "enum": ["HOME_BANNER", "REWARDED_DEMO", "TOURNAMENT_SPONSOR"] },
+        "adNetwork": { "type": "string", "enum": ["ADMOB_PENDING", "COMMUNITY_HOUSE"] },
+        "rewardCoins": { "type": "integer" },
+        "rewardCondition": { "type": "string" },
+        "ctaLabel": { "type": "string" },
+        "ctaUrl": { "type": "string" },
+        "activeFlag": { "type": "boolean" },
+        "visibility": { "type": "string", "enum": ["PUBLIC"] },
+        "createdByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title", "description", "placement", "adNetwork", "rewardCoins",
+        "rewardCondition", "activeFlag", "visibility", "createdByUid",
+        "createdAt", "updatedAt"
+      ]
+    },
+    "ScheduledNotification": {
+      "title": "ScheduledNotification",
+      "description": "Admin-managed match reminder notification schedule and dispatch record.",
+      "type": "object",
+      "properties": {
+        "tournamentId": { "type": "string" },
+        "tournamentTitle": { "type": "string" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "scheduledForMillis": { "type": "integer" },
+        "recipientCount": { "type": "integer" },
+        "status": { "type": "string", "enum": ["SCHEDULED", "DISPATCHED"] },
+        "dispatchChannel": { "type": "string", "enum": ["IN_APP_LOCAL", "FCM_PENDING"] },
+        "createdByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "tournamentId", "tournamentTitle", "title", "message",
+        "scheduledForMillis", "recipientCount", "status", "dispatchChannel",
+        "createdByUid", "createdAt", "updatedAt"
+      ]
+    },
+    "AppConfigSettings": {
+      "title": "AppConfigSettings",
+      "description": "Global admin-controlled music, vibration, notification, reward, and ad visibility defaults.",
+      "type": "object",
+      "properties": {
+        "adsEnabled": { "type": "boolean" },
+        "admobConfigured": { "type": "boolean" },
+        "defaultMusicEnabled": { "type": "boolean" },
+        "defaultVibrationEnabled": { "type": "boolean" },
+        "defaultMusicTrack": { "type": "string", "enum": ["ROYAL_SYNTH", "BATTLE_PULSE", "SILENT"] },
+        "reminderLeadMinutes": { "type": "integer" },
+        "referralRewardCoins": { "type": "integer" },
+        "defaultPerKillCoins": { "type": "integer" },
+        "updatedByUid": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "adsEnabled", "admobConfigured", "defaultMusicEnabled",
+        "defaultVibrationEnabled", "defaultMusicTrack", "reminderLeadMinutes",
+        "referralRewardCoins", "defaultPerKillCoins", "updatedByUid", "updatedAt"
+      ]
+    },
+    "CoinRequest": {
+      "title": "CoinRequest",
+      "description": "Simulated DEMO virtual coin add request or non-functional withdraw preview request.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "userEmail": { "type": "string" },
+        "inGameName": { "type": "string" },
+        "requestType": { "type": "string", "enum": ["DEMO_ADD", "DEMO_WITHDRAW_PREVIEW"] },
+        "amountCoins": { "type": "integer" },
+        "upiPreview": { "type": "string" },
+        "note": { "type": "string" },
+        "status": { "type": "string", "enum": ["PENDING", "APPROVED", "REJECTED"] },
+        "adminNote": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "userEmail", "inGameName", "requestType",
+        "amountCoins", "status", "createdAt", "updatedAt"
+      ]
+    },
+    "WalletTransaction": {
+      "title": "WalletTransaction",
+      "description": "Immutable append-only demo virtual coin ledger entry for a user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "txType": {
+          "type": "string",
+          "enum": [
+            "SIGNUP_BONUS", "DEMO_ADD_APPROVED", "ADMIN_CREDIT", "ADMIN_DEBIT",
+            "ENTRY_FEE", "PRIZE_WIN", "REFUND", "REFERRAL_REWARD", "KILL_REWARD"
+          ]
+        },
+        "amountCoins": { "type": "integer" },
+        "balanceAfter": { "type": "integer" },
+        "title": { "type": "string" },
+        "referenceId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "txType", "amountCoins", "balanceAfter", "title", "createdAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Global admin announcement and fair play alert displayed to signed-in players.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "titleHi": { "type": "string" },
+        "message": { "type": "string" },
+        "messageHi": { "type": "string" },
+        "category": { "type": "string", "enum": ["TOURNAMENT", "FAIR_PLAY", "UPDATE", "WINNER"] },
+        "priority": { "type": "string", "enum": ["NORMAL", "HIGH"] },
+        "visibility": { "type": "string", "enum": ["PUBLIC"] },
+        "createdByUid": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "title", "message", "category", "priority",
+        "visibility", "createdByUid", "createdAt", "updatedAt"
+      ]
+    },
+    "PlayerNotification": {
+      "title": "PlayerNotification",
+      "description": "Per-user personal notification for joins, room ready, match reminders, kill rewards, referrals, UID status, and coin request updates.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "message": { "type": "string" },
+        "category": {
+          "type": "string",
+          "enum": [
+            "TOURNAMENT_JOIN", "ROOM_READY", "MATCH_REMINDER", "PRIZE_WIN",
+            "KILL_REWARD", "REFERRAL_REWARD", "UID_VERIFICATION",
+            "COIN_REQUEST", "FAIR_PLAY", "SYSTEM"
+          ]
+        },
+        "readFlag": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "message", "category", "readFlag", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted database record granting verified admin privileges.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": { "schema": { "$ref": "#/entities/UserProfile" } },
+    "/users/{userId}/history/{tournamentId}": { "schema": { "$ref": "#/entities/MatchHistoryItem" } },
+    "/users/{userId}/transactions/{txId}": { "schema": { "$ref": "#/entities/WalletTransaction" } },
+    "/users/{userId}/notifications/{notifId}": { "schema": { "$ref": "#/entities/PlayerNotification" } },
+    "/leaderboard/{userId}": { "schema": { "$ref": "#/entities/LeaderboardEntry" } },
+    "/tournaments/{tournamentId}": { "schema": { "$ref": "#/entities/Tournament" } },
+    "/tournaments/{tournamentId}/secrets/{secretId}": { "schema": { "$ref": "#/entities/RoomSecret" } },
+    "/tournaments/{tournamentId}/participants/{participantUid}": { "schema": { "$ref": "#/entities/TournamentParticipant" } },
+    "/referralCodes/{code}": { "schema": { "$ref": "#/entities/ReferralCode" } },
+    "/referrals/{referredUid}": { "schema": { "$ref": "#/entities/ReferralRecord" } },
+    "/killRewards/{rewardId}": { "schema": { "$ref": "#/entities/KillRewardRecord" } },
+    "/advertisements/{adId}": { "schema": { "$ref": "#/entities/AdvertisementItem" } },
+    "/scheduledNotifications/{schedId}": { "schema": { "$ref": "#/entities/ScheduledNotification" } },
+    "/appConfig/{configId}": { "schema": { "$ref": "#/entities/AppConfigSettings" } },
+    "/coinRequests/{requestId}": { "schema": { "$ref": "#/entities/CoinRequest" } },
+    "/announcements/{announcementId}": { "schema": { "$ref": "#/entities/Announcement" } },
+    "/admins/{adminUid}": { "schema": { "$ref": "#/entities/AdminRecord" } }
+  }
+}
