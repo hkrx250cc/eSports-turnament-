@@ -65,6 +65,10 @@ jobs:
       - name: Sync Android
         run: npx cap sync android
 
+      - name: Generate Debug Signing Report
+        working-directory: android
+        run: ./gradlew signingReport
+
       - name: Build Android APK
         working-directory: android
         run: |
