@@ -11,25 +11,25 @@ import {
   Wallet,
   Youtube,
 } from 'lucide-react';
-import { AdminPanelView } from './components/AdminPanelView';
-import { AuthModal } from './components/AuthModal';
-import { YouTubeLiveModal } from './components/YouTubeLiveModal';
-import { EarnView } from './components/EarnView';
-import { ErrorBoundary } from './components/ErrorBoundary';
-import { LeaderboardAndResultsView } from './components/LeaderboardAndResultsView';
-import { NotificationsView } from './components/NotificationsView';
-import { ProfileView } from './components/ProfileView';
-import { ResilientImage } from './components/ResilientImage';
-import { MyMatchesView, ScheduleView } from './components/ScheduleAndMatchesView';
-import { SplashScreen } from './components/SplashScreen';
+import { AdminPanelView } from './AdminPanelView';
+import { AuthModal } from './AuthModal';
+import { YouTubeLiveModal } from './YouTubeLiveModal';
+import { EarnView } from './EarnView';
+import { ErrorBoundary } from './ErrorBoundary';
+import { LeaderboardAndResultsView } from './LeaderboardAndResultsView';
+import { NotificationsView } from './NotificationsView';
+import { ProfileView } from './ProfileView';
+import { ResilientImage } from './ResilientImage';
+import { MyMatchesView, ScheduleView } from './ScheduleAndMatchesView';
+import { SplashScreen } from './SplashScreen';
 import {
   SupportAndLegalView,
   SupportLegalSection,
-} from './components/SupportAndLegalView';
-import { TournamentDetailModal } from './components/TournamentDetailModal';
-import { TournamentListView } from './components/TournamentListView';
-import { WalletView } from './components/WalletView';
-import { AuthProvider, useAuth } from './context/AuthContext';
+} from './SupportAndLegalView';
+import { TournamentDetailModal } from './TournamentDetailModal';
+import { TournamentListView } from './TournamentListView';
+import { WalletView } from './WalletView';
+import { AuthProvider, useAuth } from './AuthContext';
 import {
   ensurePlayerWallet,
   fetchUserRegistrations,
@@ -39,7 +39,7 @@ import {
   subscribeSponsorships,
   subscribeTournaments,
   subscribeUserWalletTransactions,
-} from './services/esportsService';
+} from './esportsService';
 import {
   ASSETS,
   AppRewardConfig,
@@ -50,7 +50,7 @@ import {
   Sponsorship,
   Tournament,
   WalletTransaction,
-} from './types/esports';
+} from './esports';
 
 type AppTab =
   | 'earn'

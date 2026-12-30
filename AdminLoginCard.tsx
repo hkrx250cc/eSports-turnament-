@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { AlertCircle, Lock, LogOut, Mail, Shield, ShieldCheck } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
-import { ASSETS } from '../types/esports';
+import { useAuth } from './AuthContext';
+import { ASSETS } from './esports';
 import { ResilientImage } from './ResilientImage';
 
 export function AdminLoginCard() {

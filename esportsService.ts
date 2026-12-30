@@ -15,7 +15,7 @@ import {
   where,
   writeBatch,
 } from 'firebase/firestore';
-import { db, handleFirestoreError, OperationType } from '../lib/firebase';
+import { db, handleFirestoreError, OperationType } from './firebase';
 import {
   AccountStatus,
   AppRewardConfig,
@@ -56,7 +56,7 @@ import {
   isValidHttpsUrl,
   isValidUpiId,
   sanitizeString,
-} from '../types/esports';
+} from './esports';
 
 function makeSafeRefKey(prefix: string, raw: string): string {
   const cleaned = raw

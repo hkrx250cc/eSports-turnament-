@@ -26,7 +26,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { AdminLoginCard } from './AdminLoginCard';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from './AuthContext';
 import {
   PublishResultEntry,
   createSponsorship,
@@ -59,7 +59,7 @@ import {
   updateSupportTicketAdmin,
   updateTournamentAdmin,
   updateTournamentStatus,
-} from '../services/esportsService';
+} from './esportsService';
 import {
   ASSETS,
   AppRewardConfig,
@@ -93,7 +93,7 @@ import {
   getPlacementPoints,
   isPaidTournament,
   isValidUpiId,
-} from '../types/esports';
+} from './esports';
 import { ResilientImage } from './ResilientImage';
 
 interface AdminPanelViewProps {

@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import jsQR from 'jsqr';
 import { Camera, CameraOff, ImageUp, QrCode, X } from 'lucide-react';
-import { isValidUpiId } from '../types/esports';
+import { isValidUpiId } from './esports';
 
 export interface ScannedQrData {
   raw: string;

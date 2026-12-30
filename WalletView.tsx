@@ -26,8 +26,8 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
-import { submitWalletRequest, updateWalletUpiId } from '../services/esportsService';
+import { useAuth } from './AuthContext';
+import { submitWalletRequest, updateWalletUpiId } from './esportsService';
 import {
   AppRewardConfig,
   PlayerWallet,
@@ -37,7 +37,7 @@ import {
   formatTimestamp,
   generateReferralCode,
   isValidUpiId,
-} from '../types/esports';
+} from './esports';
 import { QrScannerModal, ScannedQrData } from './QrScannerModal';
 
 interface WalletViewProps {

@@ -1,5 +1,5 @@
 import { ExternalLink, Play, Radio, ShieldCheck, X, Youtube } from 'lucide-react';
-import { AppRewardConfig, isValidHttpsUrl } from '../types/esports';
+import { AppRewardConfig, isValidHttpsUrl } from './esports';
 
 interface YouTubeLiveModalProps {
   open: boolean;

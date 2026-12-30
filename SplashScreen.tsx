@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Gamepad2, Star, Trophy, Users } from 'lucide-react';
-import { ASSETS } from '../types/esports';
+import { ASSETS } from './esports';
 import { ResilientImage } from './ResilientImage';
 
 const LOADING_STICKER_SRC =

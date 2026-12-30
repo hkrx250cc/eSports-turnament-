@@ -1,5 +1,5 @@
 import { Lock, Scale, ShieldAlert } from 'lucide-react';
-import { AppRewardConfig } from '../types/esports';
+import { AppRewardConfig } from './esports';
 
 interface PaidLockedSectionProps {
   rewardConfig: AppRewardConfig;

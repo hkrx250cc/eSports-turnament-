@@ -4,7 +4,7 @@ import {
   NotificationAudience,
   NotificationItem,
   formatTimestamp,
-} from '../types/esports';
+} from './esports';
 
 interface NotificationsViewProps {
   notifications: NotificationItem[];

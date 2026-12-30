@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Award, BadgeCheck, Medal, Trophy } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from './AuthContext';
 import {
   fetchTournamentResults,
   subscribeLeaderboard,
-} from '../services/esportsService';
+} from './esportsService';
 import {
   ASSETS,
   AppRewardConfig,
@@ -13,7 +13,7 @@ import {
   Sponsorship,
   Tournament,
   formatScheduleDate,
-} from '../types/esports';
+} from './esports';
 import { ResilientImage } from './ResilientImage';
 import { SponsorBanner } from './SponsorBanner';
 

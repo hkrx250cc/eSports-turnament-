@@ -16,12 +16,12 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from './AuthContext';
 import {
   fetchPlayerMatchHistory,
   submitWinnerVerification,
   subscribeUserWinnerVerifications,
-} from '../services/esportsService';
+} from './esportsService';
 import {
   MatchResult,
   Registration,
@@ -31,11 +31,11 @@ import {
   WinnerVerification,
   formatScheduleDate,
   isPaidTournament,
-} from '../types/esports';
+} from './esports';
 import {
   CompressedScreenshot,
   compressResultScreenshot,
-} from '../utils/screenshotHelper';
+} from './screenshotHelper';
 import { SponsorBanner } from './SponsorBanner';
 
 interface ScheduleViewProps {

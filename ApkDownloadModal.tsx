@@ -8,7 +8,7 @@ import {
   X,
 } from 'lucide-react';
 import { usePWAInstall } from '../hooks/usePWAInstall';
-import { ASSETS, AppRewardConfig, isValidHttpsUrl } from '../types/esports';
+import { ASSETS, AppRewardConfig, isValidHttpsUrl } from './esports';
 import { ResilientImage } from './ResilientImage';
 
 interface ApkDownloadModalProps {

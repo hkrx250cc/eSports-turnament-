@@ -12,8 +12,8 @@ import {
   Users,
   Youtube,
 } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
-import { seedFreeToPlayArena } from '../services/esportsService';
+import { useAuth } from './AuthContext';
+import { seedFreeToPlayArena } from './esportsService';
 import {
   ASSETS,
   AppRewardConfig,
@@ -24,7 +24,7 @@ import {
   formatScheduleDate,
   getTournamentArtwork,
   isPaidTournament,
-} from '../types/esports';
+} from './esports';
 import { ResilientImage } from './ResilientImage';
 
 interface TournamentListViewProps {

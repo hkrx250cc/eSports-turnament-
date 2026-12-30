@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { X, ShieldCheck, AlertCircle } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
-import { ASSETS } from '../types/esports';
+import { useAuth } from './AuthContext';
+import { ASSETS } from './esports';
 import { ResilientImage } from './ResilientImage';
 
 const LOGIN_STICKER_SRC =

@@ -8,18 +8,18 @@ import {
   Send,
   ShieldCheck,
 } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from './AuthContext';
 import {
   submitSupportTicket,
   subscribeUserSupportTickets,
-} from '../services/esportsService';
+} from './esportsService';
 import {
   AppRewardConfig,
   SupportCategory,
   SupportTicket,
   VALIDATION_LIMITS,
   formatTimestamp,
-} from '../types/esports';
+} from './esports';
 
 export type SupportLegalSection = 'support' | 'privacy' | 'terms';
 

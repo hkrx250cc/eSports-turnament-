@@ -15,7 +15,7 @@ import {
   serverTimestamp,
   writeBatch,
 } from 'firebase/firestore';
-import { auth, db, googleProvider, handleFirestoreError, OperationType } from '../lib/firebase';
+import { auth, db, googleProvider, handleFirestoreError, OperationType } from './firebase';
 import {
   GameTitle,
   MatchMode,
@@ -24,7 +24,7 @@ import {
   VALIDATION_LIMITS,
   isSuperAdminEmail,
   sanitizeString,
-} from '../types/esports';
+} from './esports';
 
 export interface ProfileFormPayload {
   displayName: string;

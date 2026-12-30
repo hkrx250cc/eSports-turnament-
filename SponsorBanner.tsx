@@ -1,5 +1,5 @@
 import { ExternalLink, Megaphone } from 'lucide-react';
-import { Sponsorship } from '../types/esports';
+import { Sponsorship } from './esports';
 
 interface SponsorBannerProps {
   sponsors: Sponsorship[];

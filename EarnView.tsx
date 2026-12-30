@@ -9,7 +9,7 @@ import {
   Trophy,
   Users,
 } from 'lucide-react';
-import { AppRewardConfig, REFERRAL_REWARD_COINS, Sponsorship } from '../types/esports';
+import { AppRewardConfig, REFERRAL_REWARD_COINS, Sponsorship } from './esports';
 import { AdMobPlaceholder } from './AdMobPlaceholder';
 import { SponsorBanner } from './SponsorBanner';
 

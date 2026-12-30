@@ -21,7 +21,7 @@ import {
   X,
   XCircle,
 } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from './AuthContext';
 import {
   fetchRoomCredentials,
   fetchTournamentJoinedPlayers,
@@ -30,7 +30,7 @@ import {
   joinTournament,
   saveRewardConfig,
   submitWinnerVerification,
-} from '../services/esportsService';
+} from './esportsService';
 import {
   AppRewardConfig,
   MatchResult,
@@ -42,11 +42,11 @@ import {
   formatScheduleDate,
   getTournamentArtwork,
   isPaidTournament,
-} from '../types/esports';
+} from './esports';
 import {
   CompressedScreenshot,
   compressResultScreenshot,
-} from '../utils/screenshotHelper';
+} from './screenshotHelper';
 import { ResilientImage } from './ResilientImage';
 
 interface TournamentDetailModalProps {

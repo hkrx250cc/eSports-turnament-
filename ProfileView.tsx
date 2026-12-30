@@ -19,13 +19,13 @@ import {
   Wallet,
   Youtube,
 } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from './AuthContext';
 import {
   applyReferralCode,
   ensureUserReferralCode,
   subscribeMyAppliedReferral,
   subscribeMyReferrals,
-} from '../services/esportsService';
+} from './esportsService';
 import {
   ASSETS,
   GameTitle,
@@ -34,7 +34,7 @@ import {
   ReferralRecord,
   VALIDATION_LIMITS,
   formatTimestamp,
-} from '../types/esports';
+} from './esports';
 import { ResilientImage } from './ResilientImage';
 import { SupportLegalSection } from './SupportAndLegalView';
 
