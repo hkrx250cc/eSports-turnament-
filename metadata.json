@@ -1,0 +1,6 @@
+{
+  "name": "eSports Tournament",
+  "description": "Free-to-play Free Fire MAX mobile esports tournament platform featuring solo, duo, and squad matches, room credentials, sponsorships, leaderboards, and Super Admin controls.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

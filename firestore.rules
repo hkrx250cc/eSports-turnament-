@@ -1,0 +1,785 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net (Default-Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidUpiId(upi) {
+      return upi is string && upi.size() >= 5 && upi.size() <= 80 && upi.matches('^[a-zA-Z0-9._\\-]{2,48}@[a-zA-Z0-9]{2,30}$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    // Strict Owner-Only Super Admin Allowlist (Never client-assignable)
+    function isSuperAdmin() {
+      return isVerifiedUser() &&
+        request.auth.token.email in ['rakeshrawat77907@gmail.com', 'puranrawat77907@gmail.com'];
+    }
+
+    function isAccountActive() {
+      return !exists(/databases/$(database)/documents/users/$(request.auth.uid)) ||
+        !('accountStatus' in get(/databases/$(database)/documents/users/$(request.auth.uid)).data) ||
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.accountStatus == 'active';
+    }
+
+    // --- Validation Blueprints ---
+    function isValidUserPrivateProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'ign', 'preferredGame', 'preferredMode', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'displayName', 'ign', 'freeFireUid', 'bgmiId', 'preferredGame', 'preferredMode', 'squadName', 'phone', 'accountStatus', 'createdAt', 'updatedAt']) &&
+        data.uid is string && data.uid == userId && isValidId(data.uid) &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 200 &&
+        data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
+        data.ign is string && data.ign.size() >= 2 && data.ign.size() <= 32 &&
+        data.preferredGame in ['Free Fire MAX', 'BGMI/PUBG Mobile'] &&
+        data.preferredMode in ['Solo', 'Duo', 'Squad', 'CS Headshot'] &&
+        (!('freeFireUid' in data) || (data.freeFireUid is string && data.freeFireUid.size() <= 24)) &&
+        (!('bgmiId' in data) || (data.bgmiId is string && data.bgmiId.size() <= 24)) &&
+        (!('squadName' in data) || (data.squadName is string && data.squadName.size() <= 40)) &&
+        (!('phone' in data) || (data.phone is string && data.phone.size() <= 20)) &&
+        (!('accountStatus' in data) || data.accountStatus in ['active', 'suspended']) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPublicProfile(data, userId) {
+      return data.keys().hasAll(['uid', 'ign', 'preferredGame', 'matchesPlayed', 'wins', 'totalKills', 'totalPoints', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'ign', 'squadName', 'preferredGame', 'freeFireUid', 'bgmiId', 'accountStatus', 'matchesPlayed', 'wins', 'totalKills', 'totalPoints', 'updatedAt']) &&
+        data.uid is string && data.uid == userId && isValidId(data.uid) &&
+        data.ign is string && data.ign.size() >= 2 && data.ign.size() <= 32 &&
+        data.preferredGame in ['Free Fire MAX', 'BGMI/PUBG Mobile'] &&
+        (!('squadName' in data) || (data.squadName is string && data.squadName.size() <= 40)) &&
+        (!('freeFireUid' in data) || (data.freeFireUid is string && data.freeFireUid.size() <= 24)) &&
+        (!('bgmiId' in data) || (data.bgmiId is string && data.bgmiId.size() <= 24)) &&
+        (!('accountStatus' in data) || data.accountStatus in ['active', 'suspended']) &&
+        data.matchesPlayed is int && data.matchesPlayed >= 0 && data.matchesPlayed <= 100000 &&
+        data.wins is int && data.wins >= 0 && data.wins <= 100000 &&
+        data.totalKills is int && data.totalKills >= 0 && data.totalKills <= 1000000 &&
+        data.totalPoints is number && data.totalPoints >= 0 && data.totalPoints <= 10000000 &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidWallet(data, userId) {
+      return data.keys().hasAll(['uid', 'balance', 'totalRewardsEarned', 'totalDeposited', 'totalWithdrawn', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'balance', 'totalRewardsEarned', 'totalDeposited', 'totalWithdrawn', 'upiId', 'createdAt', 'updatedAt']) &&
+        data.uid is string && data.uid == userId && isValidId(data.uid) &&
+        data.balance is number && data.balance >= 0 && data.balance <= 1000000 &&
+        data.totalRewardsEarned is number && data.totalRewardsEarned >= 0 && data.totalRewardsEarned <= 1000000 &&
+        data.totalDeposited is number && data.totalDeposited >= 0 && data.totalDeposited <= 1000000 &&
+        data.totalWithdrawn is number && data.totalWithdrawn >= 0 && data.totalWithdrawn <= 1000000 &&
+        (!('upiId' in data) || data.upiId == '' || isValidUpiId(data.upiId)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidWalletTransaction(data, txId) {
+      return data.keys().hasAll(['txId', 'userId', 'userIgn', 'type', 'amount', 'status', 'referenceCode', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['txId', 'userId', 'userIgn', 'type', 'amount', 'status', 'referenceCode', 'note', 'adminNote', 'paymentMode', 'gatewayOrderId', 'idempotencyKey', 'gatewayVerified', 'tournamentId', 'processedBy', 'createdAt', 'updatedAt']) &&
+        data.txId is string && data.txId == txId && isValidId(data.txId) &&
+        data.userId is string && isValidId(data.userId) &&
+        data.userIgn is string && data.userIgn.size() >= 2 && data.userIgn.size() <= 32 &&
+        data.type in ['reward_credit', 'deposit_request', 'withdrawal_request', 'admin_adjustment'] &&
+        data.amount is number && data.amount > 0 && data.amount <= 100000 &&
+        data.status in ['pending_verification', 'approved', 'rejected'] &&
+        data.referenceCode is string && data.referenceCode.size() >= 2 && data.referenceCode.size() <= 100 &&
+        (!('note' in data) || (data.note is string && data.note.size() <= 240)) &&
+        (!('adminNote' in data) || (data.adminNote is string && data.adminNote.size() <= 240)) &&
+        (!('paymentMode' in data) || data.paymentMode in ['demo', 'gateway_live']) &&
+        (!('gatewayOrderId' in data) || (data.gatewayOrderId is string && data.gatewayOrderId.size() <= 100)) &&
+        (!('idempotencyKey' in data) || (data.idempotencyKey is string && data.idempotencyKey.size() >= 6 && isValidId(data.idempotencyKey))) &&
+        (!('gatewayVerified' in data) || data.gatewayVerified is bool) &&
+        (!('tournamentId' in data) || (data.tournamentId is string && isValidId(data.tournamentId))) &&
+        (!('processedBy' in data) || (data.processedBy is string && isValidId(data.processedBy))) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidDepositRef(data, refKey) {
+      return data.keys().hasAll(['refKey', 'userId', 'txId', 'paymentMode', 'createdAt']) &&
+        data.keys().hasOnly(['refKey', 'userId', 'txId', 'paymentMode', 'createdAt']) &&
+        data.refKey is string && data.refKey == refKey && data.refKey.size() >= 6 && isValidId(data.refKey) &&
+        data.userId is string && isValidId(data.userId) &&
+        data.txId is string && isValidId(data.txId) &&
+        data.paymentMode in ['demo', 'gateway_live'] &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidAppRewardConfig(data, configId) {
+      return data.keys().hasAll(['configId', 'freeWinnerRewardProposal', 'paidEntryProposal', 'paidPerKillProposal', 'paidWinnerBonusProposal', 'paidSectionLocked', 'legalLockReason', 'adMobEnabled', 'updatedBy', 'updatedAt']) &&
+        data.keys().hasOnly(['configId', 'freeWinnerRewardProposal', 'paidEntryProposal', 'paidPerKillProposal', 'paidWinnerBonusProposal', 'paidSectionLocked', 'realMoneyEnabled', 'legalLockReason', 'adMobEnabled', 'adMobBannerUnitId', 'adMobInterstitialUnitId', 'merchantUpiId', 'apkDownloadUrl', 'apkVersion', 'youtubeLiveUrl', 'youtubeLiveLabel', 'updatedBy', 'updatedAt']) &&
+        data.configId is string && data.configId == configId && isValidId(data.configId) &&
+        data.freeWinnerRewardProposal is number && data.freeWinnerRewardProposal >= 0 && data.freeWinnerRewardProposal <= 10000 &&
+        data.paidEntryProposal is number && data.paidEntryProposal >= 0 && data.paidEntryProposal <= 10000 &&
+        data.paidPerKillProposal is number && data.paidPerKillProposal >= 0 && data.paidPerKillProposal <= 10000 &&
+        data.paidWinnerBonusProposal is number && data.paidWinnerBonusProposal >= 0 && data.paidWinnerBonusProposal <= 10000 &&
+        data.paidSectionLocked is bool &&
+        (!('realMoneyEnabled' in data) || data.realMoneyEnabled is bool) &&
+        data.legalLockReason is string && data.legalLockReason.size() >= 4 && data.legalLockReason.size() <= 240 &&
+        data.adMobEnabled is bool &&
+        (!('adMobBannerUnitId' in data) || (data.adMobBannerUnitId is string && data.adMobBannerUnitId.size() <= 80)) &&
+        (!('adMobInterstitialUnitId' in data) || (data.adMobInterstitialUnitId is string && data.adMobInterstitialUnitId.size() <= 80)) &&
+        (!('merchantUpiId' in data) || data.merchantUpiId == '' || isValidUpiId(data.merchantUpiId)) &&
+        (!('apkDownloadUrl' in data) || data.apkDownloadUrl == '' || (data.apkDownloadUrl is string && data.apkDownloadUrl.size() <= 300 && data.apkDownloadUrl.matches('^https://.*'))) &&
+        (!('apkVersion' in data) || (data.apkVersion is string && data.apkVersion.size() <= 24)) &&
+        (!('youtubeLiveUrl' in data) || data.youtubeLiveUrl == '' || (data.youtubeLiveUrl is string && data.youtubeLiveUrl.size() <= 300 && data.youtubeLiveUrl.matches('^https://.*'))) &&
+        (!('youtubeLiveLabel' in data) || (data.youtubeLiveLabel is string && data.youtubeLiveLabel.size() <= 40)) &&
+        data.updatedBy is string && isValidId(data.updatedBy) &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSponsorship(data, sponsorId) {
+      return data.keys().hasAll(['sponsorId', 'brandName', 'tagline', 'tier', 'placement', 'gameFocus', 'ctaLabel', 'targetUrl', 'isActive', 'createdBy', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['sponsorId', 'brandName', 'tagline', 'tier', 'placement', 'gameFocus', 'rewardPerk', 'ctaLabel', 'targetUrl', 'isActive', 'createdBy', 'createdAt', 'updatedAt']) &&
+        data.sponsorId is string && data.sponsorId == sponsorId && isValidId(data.sponsorId) &&
+        data.brandName is string && data.brandName.size() >= 2 && data.brandName.size() <= 60 &&
+        data.tagline is string && data.tagline.size() >= 4 && data.tagline.size() <= 160 &&
+        data.tier in ['Title Sponsor', 'Official Partner', 'Community Ad'] &&
+        data.placement in ['arena_banner', 'schedule_spotlight', 'leaderboard_partner'] &&
+        data.gameFocus in ['All Games', 'Free Fire MAX', 'BGMI/PUBG Mobile'] &&
+        (!('rewardPerk' in data) || (data.rewardPerk is string && data.rewardPerk.size() <= 80)) &&
+        data.ctaLabel is string && data.ctaLabel.size() >= 2 && data.ctaLabel.size() <= 32 &&
+        data.targetUrl is string && data.targetUrl.size() >= 8 && data.targetUrl.size() <= 300 && data.targetUrl.matches('^https://.*') &&
+        data.isActive is bool &&
+        data.createdBy is string && isValidId(data.createdBy) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidNotification(data, notificationId) {
+      return data.keys().hasAll(['notificationId', 'title', 'message', 'category', 'audience', 'createdBy', 'createdAt']) &&
+        data.keys().hasOnly(['notificationId', 'title', 'message', 'category', 'audience', 'createdBy', 'createdAt']) &&
+        data.notificationId is string && data.notificationId == notificationId && isValidId(data.notificationId) &&
+        data.title is string && data.title.size() >= 3 && data.title.size() <= 80 &&
+        data.message is string && data.message.size() >= 4 && data.message.size() <= 300 &&
+        data.category in ['Tournament', 'Room Alert', 'Results', 'Policy & Legal'] &&
+        data.audience in ['all', 'Free Fire MAX', 'BGMI/PUBG Mobile'] &&
+        data.createdBy is string && isValidId(data.createdBy) &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidWinnerVerification(data, verificationId) {
+      return data.keys().hasAll(['verificationId', 'tournamentId', 'tournamentTitle', 'game', 'userId', 'playerIgn', 'placement', 'kills', 'proofReference', 'proposedRewardAmount', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['verificationId', 'tournamentId', 'tournamentTitle', 'game', 'userId', 'playerIgn', 'placement', 'kills', 'proofReference', 'screenshotDataUrl', 'screenshotMime', 'screenshotFileName', 'proposedRewardAmount', 'status', 'verifiedPlacement', 'verifiedKills', 'isWinner', 'leaderboardUpdated', 'adminNote', 'createdAt', 'updatedAt']) &&
+        data.verificationId is string && data.verificationId == verificationId && isValidId(data.verificationId) &&
+        data.tournamentId is string && isValidId(data.tournamentId) &&
+        data.tournamentTitle is string && data.tournamentTitle.size() >= 3 && data.tournamentTitle.size() <= 100 &&
+        data.game in ['Free Fire MAX', 'BGMI/PUBG Mobile'] &&
+        data.userId is string && isValidId(data.userId) &&
+        data.playerIgn is string && data.playerIgn.size() >= 2 && data.playerIgn.size() <= 32 &&
+        data.placement is int && data.placement >= 1 && data.placement <= 100 &&
+        data.kills is int && data.kills >= 0 && data.kills <= 100 &&
+        data.proofReference is string && data.proofReference.size() >= 4 && data.proofReference.size() <= 200 &&
+        (!('screenshotDataUrl' in data) || (data.screenshotDataUrl is string && data.screenshotDataUrl.size() >= 32 && data.screenshotDataUrl.size() <= 450000 && data.screenshotDataUrl.matches('^data:image/(jpeg|png);base64,[A-Za-z0-9+/=]+$'))) &&
+        (!('screenshotMime' in data) || (data.screenshotMime in ['image/jpeg', 'image/png'])) &&
+        (!('screenshotFileName' in data) || (data.screenshotFileName is string && data.screenshotFileName.size() >= 1 && data.screenshotFileName.size() <= 120)) &&
+        data.proposedRewardAmount is number && data.proposedRewardAmount >= 0 && data.proposedRewardAmount <= 10000 &&
+        data.status in ['pending_review', 'verified', 'rejected'] &&
+        (!('verifiedPlacement' in data) || (data.verifiedPlacement is int && data.verifiedPlacement >= 1 && data.verifiedPlacement <= 100)) &&
+        (!('verifiedKills' in data) || (data.verifiedKills is int && data.verifiedKills >= 0 && data.verifiedKills <= 100)) &&
+        (!('isWinner' in data) || (data.isWinner is bool)) &&
+        (!('leaderboardUpdated' in data) || (data.leaderboardUpdated is bool)) &&
+        (!('adminNote' in data) || (data.adminNote is string && data.adminNote.size() <= 200)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidSupportTicket(data, ticketId) {
+      return data.keys().hasAll(['ticketId', 'userId', 'userIgn', 'userEmail', 'category', 'subject', 'message', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['ticketId', 'userId', 'userIgn', 'userEmail', 'category', 'subject', 'message', 'status', 'adminReply', 'createdAt', 'updatedAt']) &&
+        data.ticketId is string && data.ticketId == ticketId && isValidId(data.ticketId) &&
+        data.userId is string && isValidId(data.userId) &&
+        data.userIgn is string && data.userIgn.size() >= 2 && data.userIgn.size() <= 32 &&
+        data.userEmail is string && data.userEmail.size() >= 3 && data.userEmail.size() <= 200 &&
+        data.category in ['Room Issue', 'Kill & Result Dispute', 'Account & IGN', 'Sponsorship', 'General'] &&
+        data.subject is string && data.subject.size() >= 3 && data.subject.size() <= 100 &&
+        data.message is string && data.message.size() >= 8 && data.message.size() <= 600 &&
+        data.status in ['open', 'in_review', 'resolved'] &&
+        (!('adminReply' in data) || (data.adminReply is string && data.adminReply.size() <= 400)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidTournament(data, tournamentId) {
+      return data.keys().hasAll(['tournamentId', 'title', 'game', 'mode', 'map', 'rewardSummary', 'maxSlots', 'joinedCount', 'scheduledAt', 'status', 'rules', 'roomReleased', 'createdBy', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['tournamentId', 'title', 'game', 'mode', 'map', 'entryType', 'entryFee', 'perKillReward', 'winnerPrize', 'sponsorName', 'rewardSummary', 'maxSlots', 'joinedCount', 'scheduledAt', 'status', 'rules', 'roomReleased', 'createdBy', 'createdAt', 'updatedAt']) &&
+        data.tournamentId is string && data.tournamentId == tournamentId && isValidId(data.tournamentId) &&
+        data.title is string && data.title.size() >= 3 && data.title.size() <= 100 &&
+        data.game in ['Free Fire MAX', 'BGMI/PUBG Mobile'] &&
+        data.mode in ['Solo', 'Duo', 'Squad', 'CS Headshot'] &&
+        data.map is string && data.map.size() >= 2 && data.map.size() <= 40 &&
+        (!('entryType' in data) || (data.entryType in ['free', 'paid'])) &&
+        (!('entryFee' in data) || (data.entryFee is number && data.entryFee >= 0 && data.entryFee <= 10000)) &&
+        (!('perKillReward' in data) || (data.perKillReward is number && data.perKillReward >= 0 && data.perKillReward <= 10000)) &&
+        (!('winnerPrize' in data) || (data.winnerPrize is number && data.winnerPrize >= 0 && data.winnerPrize <= 10000)) &&
+        (!('sponsorName' in data) || (data.sponsorName is string && data.sponsorName.size() <= 60)) &&
+        data.rewardSummary is string && data.rewardSummary.size() >= 2 && data.rewardSummary.size() <= 80 &&
+        data.maxSlots is int && data.maxSlots >= 2 && data.maxSlots <= 100 &&
+        data.joinedCount is int && data.joinedCount >= 0 && data.joinedCount <= data.maxSlots &&
+        data.scheduledAt is string && data.scheduledAt.size() >= 10 && data.scheduledAt.size() <= 40 &&
+        data.status in ['upcoming', 'live', 'completed', 'cancelled'] &&
+        data.rules is string && data.rules.size() >= 1 && data.rules.size() <= 1200 &&
+        data.roomReleased is bool &&
+        data.createdBy is string && isValidId(data.createdBy) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidRoomCredentials(data) {
+      return data.keys().hasAll(['roomId', 'roomPassword', 'serverRegion', 'isReleased', 'updatedAt']) &&
+        data.keys().hasOnly(['roomId', 'roomPassword', 'serverRegion', 'notes', 'isReleased', 'updatedAt']) &&
+        data.roomId is string && data.roomId.size() >= 1 && data.roomId.size() <= 40 &&
+        data.roomPassword is string && data.roomPassword.size() >= 1 && data.roomPassword.size() <= 40 &&
+        data.serverRegion is string && data.serverRegion.size() >= 1 && data.serverRegion.size() <= 40 &&
+        (!('notes' in data) || (data.notes is string && data.notes.size() <= 300)) &&
+        data.isReleased is bool &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidRegistration(data, tournamentId, registrationId) {
+      return data.keys().hasAll(['registrationId', 'tournamentId', 'tournamentTitle', 'game', 'mode', 'userId', 'playerIgn', 'gameUid', 'teammates', 'status', 'slotNumber', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['registrationId', 'tournamentId', 'tournamentTitle', 'game', 'mode', 'userId', 'playerIgn', 'gameUid', 'teamName', 'teammates', 'status', 'slotNumber', 'createdAt', 'updatedAt']) &&
+        data.registrationId is string && data.registrationId == registrationId && isValidId(data.registrationId) &&
+        data.tournamentId is string && data.tournamentId == tournamentId && isValidId(data.tournamentId) &&
+        data.tournamentTitle is string && data.tournamentTitle.size() >= 3 && data.tournamentTitle.size() <= 100 &&
+        data.game in ['Free Fire MAX', 'BGMI/PUBG Mobile'] &&
+        data.mode in ['Solo', 'Duo', 'Squad', 'CS Headshot'] &&
+        data.userId is string && data.userId == registrationId && isValidId(data.userId) &&
+        data.playerIgn is string && data.playerIgn.size() >= 2 && data.playerIgn.size() <= 32 &&
+        data.gameUid is string && data.gameUid.size() >= 4 && data.gameUid.size() <= 24 &&
+        (!('teamName' in data) || (data.teamName is string && data.teamName.size() <= 40)) &&
+        data.teammates is list && data.teammates.size() <= 3 &&
+        (data.teammates.size() == 0 || (data.teammates[0] is string && data.teammates[0].size() <= 40)) &&
+        data.status in ['pending', 'approved', 'rejected'] &&
+        data.slotNumber is int && data.slotNumber >= 0 && data.slotNumber <= 100 &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidMatchResult(data, tournamentId, resultId) {
+      return data.keys().hasAll(['resultId', 'tournamentId', 'tournamentTitle', 'game', 'userId', 'playerIgn', 'placement', 'kills', 'placementPoints', 'killPoints', 'totalPoints', 'verifiedWinner', 'publishedBy', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['resultId', 'tournamentId', 'tournamentTitle', 'game', 'userId', 'playerIgn', 'teamName', 'placement', 'kills', 'placementPoints', 'killPoints', 'totalPoints', 'sponsorAward', 'verifiedWinner', 'publishedBy', 'createdAt', 'updatedAt']) &&
+        data.resultId is string && data.resultId == resultId && isValidId(data.resultId) &&
+        data.tournamentId is string && data.tournamentId == tournamentId && isValidId(data.tournamentId) &&
+        data.tournamentTitle is string && data.tournamentTitle.size() >= 3 && data.tournamentTitle.size() <= 100 &&
+        data.game in ['Free Fire MAX', 'BGMI/PUBG Mobile'] &&
+        data.userId is string && isValidId(data.userId) &&
+        data.playerIgn is string && data.playerIgn.size() >= 2 && data.playerIgn.size() <= 32 &&
+        (!('teamName' in data) || (data.teamName is string && data.teamName.size() <= 40)) &&
+        data.placement is int && data.placement >= 1 && data.placement <= 100 &&
+        data.kills is int && data.kills >= 0 && data.kills <= 100 &&
+        data.placementPoints is number && data.placementPoints >= 0 && data.placementPoints <= 1000 &&
+        data.killPoints is number && data.killPoints >= 0 && data.killPoints <= 1000 &&
+        data.totalPoints is number && data.totalPoints >= 0 && data.totalPoints <= 2000 &&
+        (!('sponsorAward' in data) || (data.sponsorAward is string && data.sponsorAward.size() <= 60)) &&
+        data.verifiedWinner is bool &&
+        data.publishedBy is string && isValidId(data.publishedBy) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidReferralCode(data, code) {
+      return data.keys().hasAll(['code', 'ownerUid', 'ownerIgn', 'createdAt']) &&
+        data.keys().hasOnly(['code', 'ownerUid', 'ownerIgn', 'createdAt']) &&
+        data.code is string && data.code == code && data.code.size() >= 4 && data.code.size() <= 24 && data.code.matches('^[A-Z0-9_\\-]+$') &&
+        data.ownerUid is string && isValidId(data.ownerUid) &&
+        data.ownerIgn is string && data.ownerIgn.size() >= 2 && data.ownerIgn.size() <= 32 &&
+        data.createdAt is timestamp;
+    }
+
+    function isValidReferral(data, referralId) {
+      return data.keys().hasAll(['referralId', 'referredUid', 'referredIgn', 'referrerUid', 'referrerIgn', 'referrerCode', 'rewardAmount', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['referralId', 'referredUid', 'referredIgn', 'referrerUid', 'referrerIgn', 'referrerCode', 'rewardAmount', 'status', 'processedBy', 'adminNote', 'createdAt', 'updatedAt']) &&
+        data.referralId is string && data.referralId == referralId && isValidId(data.referralId) &&
+        data.referredUid is string && data.referredUid == referralId && isValidId(data.referredUid) &&
+        data.referredIgn is string && data.referredIgn.size() >= 2 && data.referredIgn.size() <= 32 &&
+        data.referrerUid is string && isValidId(data.referrerUid) &&
+        data.referrerIgn is string && data.referrerIgn.size() >= 2 && data.referrerIgn.size() <= 32 &&
+        data.referrerCode is string && data.referrerCode.size() >= 4 && data.referrerCode.size() <= 24 && data.referrerCode.matches('^[A-Z0-9_\\-]+$') &&
+        data.rewardAmount is int && data.rewardAmount == 10 &&
+        data.status in ['pending_verification', 'approved', 'rejected'] &&
+        (!('processedBy' in data) || (data.processedBy is string && isValidId(data.processedBy))) &&
+        (!('adminNote' in data) || (data.adminNote is string && data.adminNote.size() <= 240)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    // 1. Connection Check
+    match /test/connection {
+      allow get: if isSignedIn();
+    }
+
+    // 2. Private User Profiles (PII Isolated; accountStatus strictly Admin-controlled)
+    match /users/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isSuperAdmin());
+      allow list: if isSuperAdmin();
+      allow create: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isValidUserPrivateProfile(incoming(), userId) &&
+        isOwner(userId) &&
+        (!('accountStatus' in incoming()) || incoming().accountStatus == 'active') &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isValidUserPrivateProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isSuperAdmin() ||
+          (isOwner(userId) && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'ign', 'freeFireUid', 'bgmiId', 'preferredGame', 'preferredMode', 'squadName', 'phone', 'updatedAt']))
+        );
+      allow delete: if isValidId(userId) && isSuperAdmin();
+    }
+
+    // 3. Public Profiles & Season Leaderboard Stats (No PII)
+    match /public_profiles/{userId} {
+      allow get: if isValidId(userId);
+      allow list: if isSuperAdmin() || existing().totalPoints >= 0;
+      allow create: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isValidPublicProfile(incoming(), userId) &&
+        isOwner(userId) &&
+        (!('accountStatus' in incoming()) || incoming().accountStatus == 'active') &&
+        incoming().matchesPlayed == 0 &&
+        incoming().wins == 0 &&
+        incoming().totalKills == 0 &&
+        incoming().totalPoints == 0 &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isValidPublicProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().updatedAt == request.time &&
+        (
+          isSuperAdmin() ||
+          (isOwner(userId) && incoming().diff(existing()).affectedKeys().hasOnly(['ign', 'squadName', 'preferredGame', 'freeFireUid', 'bgmiId', 'updatedAt']))
+        );
+      allow delete: if isValidId(userId) && isSuperAdmin();
+    }
+
+    // 4. Player Wallets (Zero client balance trust; players can only create at 0 & bind upiId)
+    match /wallets/{userId} {
+      allow get: if isValidId(userId) && (isOwner(userId) || isSuperAdmin());
+      allow list: if isSuperAdmin();
+      allow create: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isValidWallet(incoming(), userId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (
+          isSuperAdmin() ||
+          (
+            isOwner(userId) &&
+            incoming().balance == 0 &&
+            incoming().totalRewardsEarned == 0 &&
+            incoming().totalDeposited == 0 &&
+            incoming().totalWithdrawn == 0
+          )
+        );
+      allow update: if isVerifiedUser() &&
+        isValidId(userId) &&
+        isValidWallet(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isSuperAdmin() ||
+          (isOwner(userId) && incoming().diff(existing()).affectedKeys().hasOnly(['upiId', 'updatedAt']))
+        );
+      allow delete: if isValidId(userId) && isSuperAdmin();
+    }
+
+    // 5. Wallet Transactions Ledger (Server-like rule enforcement + real-money lock + idempotency)
+    match /wallet_transactions/{txId} {
+      allow get: if isValidId(txId) && (isSuperAdmin() || (isVerifiedUser() && existing().userId == request.auth.uid));
+      allow list: if isSuperAdmin() || (isVerifiedUser() && existing().userId == request.auth.uid);
+      allow create: if isVerifiedUser() &&
+        isValidId(txId) &&
+        isValidWalletTransaction(incoming(), txId) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        (
+          (
+            isSuperAdmin() &&
+            incoming().type in ['reward_credit', 'admin_adjustment'] &&
+            incoming().status == 'approved' &&
+            incoming().processedBy == request.auth.uid
+          ) ||
+          (
+            incoming().userId == request.auth.uid &&
+            isAccountActive() &&
+            incoming().status == 'pending_verification' &&
+            !('processedBy' in incoming()) &&
+            !('adminNote' in incoming()) &&
+            (!('gatewayVerified' in incoming()) || incoming().gatewayVerified == false) &&
+            (
+              (
+                incoming().type == 'deposit_request' &&
+                (
+                  !('paymentMode' in incoming()) ||
+                  incoming().paymentMode == 'demo' ||
+                  (
+                    incoming().paymentMode == 'gateway_live' &&
+                    exists(/databases/$(database)/documents/app_config/rewards) &&
+                    get(/databases/$(database)/documents/app_config/rewards).data.realMoneyEnabled == true
+                  )
+                ) &&
+                (
+                  !('idempotencyKey' in incoming()) ||
+                  existsAfter(/databases/$(database)/documents/deposit_refs/$(incoming().idempotencyKey))
+                )
+              ) ||
+              (
+                incoming().type == 'withdrawal_request' &&
+                isValidUpiId(incoming().referenceCode) &&
+                exists(/databases/$(database)/documents/wallets/$(request.auth.uid)) &&
+                get(/databases/$(database)/documents/wallets/$(request.auth.uid)).data.balance >= incoming().amount
+              )
+            )
+          )
+        );
+      allow update: if isVerifiedUser() &&
+        isValidId(txId) &&
+        isValidWalletTransaction(incoming(), txId) &&
+        isSuperAdmin() &&
+        existing().status == 'pending_verification' &&
+        incoming().txId == existing().txId &&
+        incoming().userId == existing().userId &&
+        incoming().type == existing().type &&
+        incoming().amount == existing().amount &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().processedBy == request.auth.uid;
+      allow delete: if isValidId(txId) && isSuperAdmin();
+    }
+
+    // 5a. Immutable Deposit Idempotency & Duplicate Reference Locks
+    match /deposit_refs/{refKey} {
+      allow get: if isValidId(refKey) && (
+        isSuperAdmin() ||
+        (isVerifiedUser() && (resource == null || existing().userId == request.auth.uid))
+      );
+      allow list: if isSuperAdmin();
+      allow create: if isVerifiedUser() &&
+        isValidId(refKey) &&
+        isValidDepositRef(incoming(), refKey) &&
+        incoming().userId == request.auth.uid &&
+        isAccountActive() &&
+        incoming().createdAt == request.time &&
+        !exists(/databases/$(database)/documents/deposit_refs/$(refKey));
+      allow update: if false;
+      allow delete: if isValidId(refKey) && isSuperAdmin();
+    }
+
+    // 6. App Reward & Legal Lock Configuration (Super Admin Writable)
+    match /app_config/{configId} {
+      allow get: if isValidId(configId);
+      allow list: if existing().paidSectionLocked in [true, false];
+      allow create, update: if isVerifiedUser() &&
+        isValidId(configId) &&
+        isValidAppRewardConfig(incoming(), configId) &&
+        isSuperAdmin() &&
+        incoming().updatedBy == request.auth.uid &&
+        incoming().updatedAt == request.time;
+      allow delete: if isValidId(configId) && isSuperAdmin();
+    }
+
+    // 7. Sponsorships & Advertisements (Super Admin Managed)
+    match /sponsorships/{sponsorId} {
+      allow get: if isValidId(sponsorId);
+      allow list: if existing().tier in ['Title Sponsor', 'Official Partner', 'Community Ad'];
+      allow create: if isVerifiedUser() &&
+        isValidId(sponsorId) &&
+        isValidSponsorship(incoming(), sponsorId) &&
+        isSuperAdmin() &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(sponsorId) &&
+        isValidSponsorship(incoming(), sponsorId) &&
+        isSuperAdmin() &&
+        incoming().sponsorId == existing().sponsorId &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+      allow delete: if isValidId(sponsorId) && isSuperAdmin();
+    }
+
+    // 8. Notifications & Arena Broadcasts
+    match /notifications/{notificationId} {
+      allow get: if isValidId(notificationId);
+      allow list: if existing().audience in ['all', 'Free Fire MAX', 'BGMI/PUBG Mobile'];
+      allow create: if isVerifiedUser() &&
+        isValidId(notificationId) &&
+        isValidNotification(incoming(), notificationId) &&
+        isSuperAdmin() &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow update, delete: if isValidId(notificationId) && isSuperAdmin();
+    }
+
+    // 9. Winner Verifications & Match Result Screenshot Submissions
+    match /winner_verifications/{verificationId} {
+      allow get: if isValidId(verificationId) && (isSuperAdmin() || (isVerifiedUser() && existing().userId == request.auth.uid));
+      allow list: if isSuperAdmin() || (isVerifiedUser() && existing().userId == request.auth.uid);
+      allow create: if isVerifiedUser() &&
+        isValidId(verificationId) &&
+        isValidWinnerVerification(incoming(), verificationId) &&
+        verificationId == 'wv_' + incoming().tournamentId + '_' + request.auth.uid &&
+        incoming().userId == request.auth.uid &&
+        isAccountActive() &&
+        incoming().status == 'pending_review' &&
+        !('verifiedPlacement' in incoming()) &&
+        !('verifiedKills' in incoming()) &&
+        !('isWinner' in incoming()) &&
+        !('leaderboardUpdated' in incoming()) &&
+        !('adminNote' in incoming()) &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        exists(/databases/$(database)/documents/tournaments/$(incoming().tournamentId)) &&
+        exists(/databases/$(database)/documents/tournaments/$(incoming().tournamentId)/registrations/$(request.auth.uid));
+      allow update: if isVerifiedUser() &&
+        isValidId(verificationId) &&
+        isValidWinnerVerification(incoming(), verificationId) &&
+        isSuperAdmin() &&
+        incoming().verificationId == existing().verificationId &&
+        incoming().tournamentId == existing().tournamentId &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+      allow delete: if isValidId(verificationId) && isSuperAdmin();
+    }
+
+    // 10. Support Tickets
+    match /support_tickets/{ticketId} {
+      allow get: if isValidId(ticketId) && (isSuperAdmin() || (isVerifiedUser() && existing().userId == request.auth.uid));
+      allow list: if isSuperAdmin() || (isVerifiedUser() && existing().userId == request.auth.uid);
+      allow create: if isVerifiedUser() &&
+        isValidId(ticketId) &&
+        isValidSupportTicket(incoming(), ticketId) &&
+        incoming().userId == request.auth.uid &&
+        incoming().status == 'open' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(ticketId) &&
+        isValidSupportTicket(incoming(), ticketId) &&
+        isSuperAdmin() &&
+        incoming().ticketId == existing().ticketId &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time;
+      allow delete: if isValidId(ticketId) && isSuperAdmin();
+    }
+
+    // 11. Free-to-Play Tournaments
+    match /tournaments/{tournamentId} {
+      allow get: if isValidId(tournamentId);
+      allow list: if existing().status in ['upcoming', 'live', 'completed', 'cancelled'];
+      allow create: if isVerifiedUser() &&
+        isValidId(tournamentId) &&
+        isValidTournament(incoming(), tournamentId) &&
+        isSuperAdmin() &&
+        incoming().createdBy == request.auth.uid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser() &&
+        isValidId(tournamentId) &&
+        isValidTournament(incoming(), tournamentId) &&
+        incoming().tournamentId == existing().tournamentId &&
+        incoming().createdBy == existing().createdBy &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        (
+          isSuperAdmin() ||
+          (
+            isAccountActive() &&
+            existing().status == 'upcoming' &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['joinedCount', 'updatedAt']) &&
+            incoming().joinedCount == existing().joinedCount + 1 &&
+            incoming().joinedCount <= existing().maxSlots &&
+            existsAfter(/databases/$(database)/documents/tournaments/$(tournamentId)/registrations/$(request.auth.uid))
+          )
+        );
+      allow delete: if isValidId(tournamentId) && isSuperAdmin();
+
+      // 11a. Room Credentials (Strictly Gated to Approved Participants or Super Admin)
+      match /roomCredentials/{docId} {
+        allow get: if isValidId(tournamentId) && isValidId(docId) && (
+          isSuperAdmin() ||
+          (
+            isVerifiedUser() &&
+            exists(/databases/$(database)/documents/tournaments/$(tournamentId)/registrations/$(request.auth.uid)) &&
+            get(/databases/$(database)/documents/tournaments/$(tournamentId)/registrations/$(request.auth.uid)).data.status == 'approved'
+          )
+        );
+        allow list: if false;
+        allow create, update: if isVerifiedUser() &&
+          isValidId(tournamentId) &&
+          isValidId(docId) &&
+          isValidRoomCredentials(incoming()) &&
+          isSuperAdmin() &&
+          incoming().updatedAt == request.time;
+        allow delete: if isValidId(tournamentId) && isValidId(docId) && isSuperAdmin();
+      }
+
+      // 11b. Tournament Registrations
+      match /registrations/{registrationId} {
+        allow get: if isValidId(tournamentId) && isValidId(registrationId) && (
+          isSuperAdmin() ||
+          isOwner(registrationId) ||
+          (isVerifiedUser() && existing().userId == request.auth.uid)
+        );
+        allow list: if isSuperAdmin() || (
+          isVerifiedUser() && (
+            existing().userId == request.auth.uid ||
+            existing().status in ['pending', 'approved']
+          )
+        );
+        allow create: if isVerifiedUser() &&
+          isValidId(tournamentId) &&
+          isValidId(registrationId) &&
+          isValidRegistration(incoming(), tournamentId, registrationId) &&
+          isOwner(registrationId) &&
+          isAccountActive() &&
+          incoming().status == 'pending' &&
+          incoming().slotNumber == 0 &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/tournaments/$(tournamentId)) &&
+          get(/databases/$(database)/documents/tournaments/$(tournamentId)).data.status == 'upcoming';
+        allow update: if isVerifiedUser() &&
+          isValidId(tournamentId) &&
+          isValidId(registrationId) &&
+          isValidRegistration(incoming(), tournamentId, registrationId) &&
+          isSuperAdmin() &&
+          incoming().registrationId == existing().registrationId &&
+          incoming().tournamentId == existing().tournamentId &&
+          incoming().userId == existing().userId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time;
+        allow delete: if isValidId(tournamentId) && isValidId(registrationId) && isSuperAdmin();
+      }
+
+      // 11c. Official Match Results
+      match /results/{resultId} {
+        allow get: if isValidId(tournamentId) && isValidId(resultId);
+        allow list: if existing().placement >= 1;
+        allow create: if isVerifiedUser() &&
+          isValidId(tournamentId) &&
+          isValidId(resultId) &&
+          isValidMatchResult(incoming(), tournamentId, resultId) &&
+          isSuperAdmin() &&
+          incoming().publishedBy == request.auth.uid &&
+          incoming().createdAt == request.time &&
+          incoming().updatedAt == request.time &&
+          exists(/databases/$(database)/documents/tournaments/$(tournamentId));
+        allow update: if isVerifiedUser() &&
+          isValidId(tournamentId) &&
+          isValidId(resultId) &&
+          isValidMatchResult(incoming(), tournamentId, resultId) &&
+          isSuperAdmin() &&
+          incoming().resultId == existing().resultId &&
+          incoming().tournamentId == existing().tournamentId &&
+          incoming().createdAt == existing().createdAt &&
+          incoming().updatedAt == request.time;
+        allow delete: if isValidId(tournamentId) && isValidId(resultId) && isSuperAdmin();
+      }
+    }
+
+    // 12. Referral Invite Codes (Immutable, verified users can look up a code to apply)
+    match /referral_codes/{code} {
+      allow get: if isValidId(code) && isVerifiedUser();
+      allow list: if isSuperAdmin() || (isVerifiedUser() && existing().ownerUid == request.auth.uid);
+      allow create: if isVerifiedUser() &&
+        isValidId(code) &&
+        isValidReferralCode(incoming(), code) &&
+        incoming().ownerUid == request.auth.uid &&
+        isAccountActive() &&
+        incoming().createdAt == request.time &&
+        !exists(/databases/$(database)/documents/referral_codes/$(code));
+      allow update: if false;
+      allow delete: if isValidId(code) && isSuperAdmin();
+    }
+
+    // 13. Referrals (10 coins per player, strictly one claim per referredUid, no self-referral, Admin approves payout)
+    match /referrals/{referralId} {
+      allow get: if isValidId(referralId) && (
+        isSuperAdmin() ||
+        (
+          isVerifiedUser() && (
+            referralId == request.auth.uid ||
+            existing().referrerUid == request.auth.uid ||
+            existing().referredUid == request.auth.uid
+          )
+        )
+      );
+      allow list: if isSuperAdmin() || (
+        isVerifiedUser() && (
+          existing().referrerUid == request.auth.uid ||
+          existing().referredUid == request.auth.uid
+        )
+      );
+      allow create: if isVerifiedUser() &&
+        isValidId(referralId) &&
+        referralId == request.auth.uid &&
+        isAccountActive() &&
+        isValidReferral(incoming(), referralId) &&
+        incoming().referredUid == request.auth.uid &&
+        incoming().referrerUid != request.auth.uid &&
+        incoming().rewardAmount == 10 &&
+        incoming().status == 'pending_verification' &&
+        !('processedBy' in incoming()) &&
+        !('adminNote' in incoming()) &&
+        exists(/databases/$(database)/documents/referral_codes/$(incoming().referrerCode)) &&
+        get(/databases/$(database)/documents/referral_codes/$(incoming().referrerCode)).data.ownerUid == incoming().referrerUid &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time &&
+        !exists(/databases/$(database)/documents/referrals/$(referralId));
+      allow update: if isVerifiedUser() &&
+        isValidId(referralId) &&
+        isValidReferral(incoming(), referralId) &&
+        isSuperAdmin() &&
+        existing().status == 'pending_verification' &&
+        incoming().status in ['approved', 'rejected'] &&
+        incoming().referralId == existing().referralId &&
+        incoming().referredUid == existing().referredUid &&
+        incoming().referrerUid == existing().referrerUid &&
+        incoming().referrerCode == existing().referrerCode &&
+        incoming().rewardAmount == existing().rewardAmount &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().updatedAt == request.time &&
+        incoming().processedBy == request.auth.uid;
+      allow delete: if isValidId(referralId) && isSuperAdmin();
+    }
+  }
+}
