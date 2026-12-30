@@ -7,7 +7,7 @@ import {
   Smartphone,
   X,
 } from 'lucide-react';
-import { usePWAInstall } from '../hooks/usePWAInstall';
+import { usePWAInstall } from './usePWAInstall';
 import { ASSETS, AppRewardConfig, isValidHttpsUrl } from './esports';
 import { ResilientImage } from './ResilientImage';
 
