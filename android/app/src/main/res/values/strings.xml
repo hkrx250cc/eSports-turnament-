@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Legends eSports</string>
+    <string name="title_activity_main">Legends eSports</string>
+    <string name="package_name">com.hkrx250cc.esports</string>
+    <string name="custom_url_scheme">com.hkrx250cc.esports</string>
+</resources>

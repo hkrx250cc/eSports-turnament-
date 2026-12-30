@@ -1,3 +1,5 @@
+import { Capacitor } from '@capacitor/core';
+import { GoogleSignIn } from '@capawesome/capacitor-google-sign-in';
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import {
   User,
@@ -6,6 +8,8 @@ import {
   sendEmailVerification,
   signInWithEmailAndPassword,
   signInWithPopup,
+  signInWithCredential,
+  GoogleAuthProvider,
   signOut,
   updateProfile,
 } from 'firebase/auth';
@@ -122,7 +126,23 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, [user]);
 
   const signInWithGoogle = async () => {
-    await signInWithPopup(auth, googleProvider);
+    if (Capacitor.isNativePlatform()) {
+      await GoogleSignIn.initialize({
+        clientId: '778851880881-m11e3ur2v2m5f0aktels77bt2r5q8hc4.apps.googleusercontent.com',
+      });
+
+      const result = await GoogleSignIn.signIn();
+
+      if (!result.idToken) {
+        throw new Error('Google ID token not received.');
+      }
+
+      const credential = GoogleAuthProvider.credential(result.idToken);
+      await signInWithCredential(auth, credential);
+    } else {
+      await signInWithPopup(auth, googleProvider);
+    }
+
     setAuthModalOpen(false);
   };
 

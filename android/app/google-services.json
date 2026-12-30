@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "778851880881",
+    "project_id": "esports-tournament-9c137",
+    "storage_bucket": "esports-tournament-9c137.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:778851880881:android:955e3f59fd0e28241af790",
+        "android_client_info": {
+          "package_name": "com.hkrx250cc.esports"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "778851880881-m11e3ur2v2m5f0aktels77bt2r5q8hc4.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA9NO9cRAejG9S3i_G05Fs41Fk29Adhc1g"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "778851880881-m11e3ur2v2m5f0aktels77bt2r5q8hc4.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
