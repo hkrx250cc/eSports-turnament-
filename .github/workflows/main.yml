@@ -46,6 +46,9 @@ jobs:
           export default config;
           CONFIG
 
+      - name: Fix entry path for build
+        run: sed -i "s|/src/main.tsx|/main.tsx|" index.html
+
       - name: Build app
         run: npm run build
 
