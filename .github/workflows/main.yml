@@ -47,7 +47,7 @@ jobs:
           CONFIG
 
       - name: Build app
-        run: npm run build
+        run: npx vite build
 
       - name: Create Android project
         run: |
