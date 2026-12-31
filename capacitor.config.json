@@ -1,5 +1,13 @@
 {
   "appId": "com.hkrx250cc.esports",
   "appName": "Legends eSports",
-  "webDir": "dist"
+  "webDir": "dist",
+  "plugins": {
+    "FirebaseAuthentication": {
+      "providers": [
+        "google.com"
+      ],
+      "skipNativeAuth": false
+    }
+  }
 }
