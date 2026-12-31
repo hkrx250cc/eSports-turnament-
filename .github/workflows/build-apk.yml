@@ -38,6 +38,10 @@ jobs:
       - name: Capacitor Sync
         run: npx cap sync android
 
+      - name: Generate SHA-1
+        working-directory: android
+        run: ./gradlew signingReport
+
       - name: Build Android APK
         working-directory: android
         run: |
