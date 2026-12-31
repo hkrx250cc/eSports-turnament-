@@ -1,12 +1,12 @@
 {
-  "projectId": "lexical-nuance-tdrm3",
-  "appId": "1:1053925869249:web:1056c1ccb3548ab6157640",
-  "apiKey": "AIzaSyDfp6dyaNff4y_3UDtY8o4wwx8vxIaXu2Y",
-  "authDomain": "lexical-nuance-tdrm3.firebaseapp.com",
-  "firestoreDatabaseId": "ai-studio-4564aaf7-df65-4db1-8fbd-08e143291efd",
-  "storageBucket": "lexical-nuance-tdrm3.firebasestorage.app",
-  "messagingSenderId": "1053925869249",
+  "projectId": "esports-tournament-9c137",
+  "appId": "1:778851880881:web:01be96c522a9eaed1af790",
+  "apiKey": "AIzaSyAaUD_3CzA6fU-y4IbNOOdSjxjyt1CRm4o",
+  "authDomain": "esports-tournament-9c137.firebaseapp.com",
+  "firestoreDatabaseId": "(default)",
+  "storageBucket": "esports-tournament-9c137.firebasestorage.app",
+  "messagingSenderId": "778851880881",
   "measurementId": "",
-  "oAuthClientId": "1053925869249-6vatmrp8r44o41fqn3uq52sg6u4iseq9.apps.googleusercontent.com",
+  "oAuthClientId": "",
   "recaptchaSiteKey": ""
 }

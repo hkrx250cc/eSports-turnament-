@@ -39,7 +39,7 @@ import {
   subscribeSponsorships,
   subscribeTournaments,
   subscribeUserWalletTransactions,
-} from './services/esportsService';
+} from './lib/esportsService';
 import {
   ASSETS,
   AppRewardConfig,
