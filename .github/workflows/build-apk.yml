@@ -31,9 +31,9 @@ jobs:
 
       - name: Create Debug Keystore
         run: |
-          mkdir -p "$HOME/.config/.android"
+          mkdir -p "$HOME/.android"
           keytool -genkeypair -v \
-            -keystore "$HOME/.config/.android/debug.keystore" \
+            -keystore "$HOME/.android/debug.keystore" \
             -storepass android \
             -alias androiddebugkey \
             -keypass android \
