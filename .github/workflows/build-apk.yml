@@ -1,4 +1,4 @@
-name: Build Legends eSports APK
+name: Legends eSports APK Build
 
 on:
   workflow_dispatch:
@@ -17,28 +17,28 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Node
+      - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: 22
           cache: npm
 
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: '17'
 
-      - name: Install dependencies
+      - name: Install Dependencies
         run: npm ci
 
-      - name: Build web app
+      - name: Build Web App
         run: npm run build
 
-      - name: Capacitor sync
+      - name: Capacitor Sync
         run: npx cap sync android
 
-      - name: Build APK
+      - name: Build Android APK
         working-directory: android
         run: |
           chmod +x gradlew
@@ -49,4 +49,5 @@ jobs:
         with:
           name: Legends-eSports-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
           retention-days: 7
