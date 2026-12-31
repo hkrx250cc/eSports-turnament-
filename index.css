@@ -124,3 +124,26 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Android/iOS Safe Area Support */
+@layer base {
+  html {
+    min-height: 100%;
+    padding: 0;
+  }
+
+  body {
+    padding-top: 0;
+    padding-bottom: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+
+  #root {
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    min-height: 100vh;
+    min-height: 100dvh;
+    box-sizing: border-box;
+  }
+}
