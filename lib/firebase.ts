@@ -1,5 +1,6 @@
 import { initializeApp } from 'firebase/app';
 import { getAuth, GoogleAuthProvider } from 'firebase/auth';
+import { getFunctions } from 'firebase/functions';
 import { doc, getDocFromServer, getFirestore } from 'firebase/firestore';
 import firebaseConfig from '../firebase-applet-config.json';
 
@@ -75,3 +76,5 @@ export async function testConnection(): Promise<boolean> {
 }
 
 void testConnection();
+
+export const functions = getFunctions(app, 'asia-east1');

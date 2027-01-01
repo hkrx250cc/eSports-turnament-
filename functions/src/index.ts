@@ -177,8 +177,8 @@ const userSnap = await tx.get(userRef);
     playerIgn: cleanIgn,
     gameUid: cleanGameUid,
     teammates: cleanTeammates,
-    status: "pending",
-    slotNumber: 0,
+    status: "approved",
+    slotNumber: tournament.joinedCount + 1,
     createdAt: FieldValue.serverTimestamp(),
     updatedAt: FieldValue.serverTimestamp(),
   };
