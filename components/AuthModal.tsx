@@ -5,7 +5,7 @@ import { ASSETS } from '../types/esports';
 import { ResilientImage } from './ResilientImage';
 
 const LOGIN_STICKER_SRC =
-  '/assets/aistudio/ae292de1443d98ebe7e79182c1dc0bf7_7d5253b9.jpg';
+  '/assets/images/legends_esports_logo_1796411919303.jpg';
 
 function GoogleMark() {
   return (

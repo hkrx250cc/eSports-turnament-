@@ -1,10 +1,13 @@
-name: Legends eSports APK Build
+name: Legends eSports Android Build
 
 on:
   workflow_dispatch:
   push:
     branches:
       - main
+
+permissions:
+  contents: read
 
 jobs:
   build:
@@ -18,43 +21,59 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
 
       - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 21
+          java-version: '21'
 
-      - name: Install dependencies
+      - name: Install Dependencies
         run: npm ci
 
-      - name: Build web app
+      - name: Build Web App
         run: npm run build
 
-      - name: Sync Android
+      - name: Capacitor Sync
         run: npx cap sync android
 
-      - name: Decode keystore
+      - name: Build Debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Legends-eSports-Debug
+          path: android/app/build/outputs/apk/debug/*.apk
+
+      - name: Decode Release Keystore
         env:
           KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
+          test -n "$KEYSTORE"
           echo "$KEYSTORE" | base64 --decode > "$RUNNER_TEMP/release.keystore"
+          keytool -list -keystore "$RUNNER_TEMP/release.keystore" \
+            -storepass "$STORE_PASSWORD" -alias legendsrelease
 
-      - name: Build signed APK
+      - name: Build Signed Release APK
+        working-directory: android
         env:
           STORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
         run: |
-          cd android
-          chmod +x gradlew
           ./gradlew assembleRelease \
             -Pandroid.injected.signing.store.file="$RUNNER_TEMP/release.keystore" \
             -Pandroid.injected.signing.store.password="$STORE_PASSWORD" \
             -Pandroid.injected.signing.key.alias="legendsrelease" \
             -Pandroid.injected.signing.key.password="$STORE_PASSWORD"
 
-      - name: Upload APK
+      - name: Upload Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: Legends-eSports-APK
+          name: Legends-eSports-Release
           path: android/app/build/outputs/apk/release/*.apk
           if-no-files-found: error

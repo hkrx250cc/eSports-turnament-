@@ -46,16 +46,16 @@ export function isSuperAdminEmail(email: string | null | undefined): boolean {
 }
 
 export const ASSETS = {
-  appLogo: '/assets/aistudio/71396_2__c6e71ac4.png',
-  fullMapBermuda: '/assets/aistudio/4922f7fdb6a289a68e1f1e10e8d0b0fb_5111a1e1.jpg',
-  csHeadshot: '/assets/aistudio/9c38b502fc394e091f3f8b5a085840aa_97445435.jpg',
-  heroArena: '/src/assets/images/hero_esports_arena_1796410698360.jpg',
-  freeFireMax: '/src/assets/images/game_freefire_max_1796410698302.jpg',
-  trophyCrest: '/src/assets/images/trophy_champion_crest_1796410699430.jpg',
-  promoCrimsonArena: '/src/assets/images/promo_banner_crimson_arena_1796414536944.jpg',
-  promoSoloRush: '/assets/aistudio/da8b1d45d750a4b928bd1d6634601a6e_692812a5.jpg',
-  promoRewardsTrophy: '/src/assets/images/promo_banner_rewards_trophy_1796414537021.jpg',
-  playerAvatar: '/src/assets/images/player_avatar_crimson_1796414537733.jpg',
+  appLogo: '/assets/images/legends_esports_logo_1796411919303.jpg',
+  fullMapBermuda: '/assets/images/game_bgmi_mobile_1796410698205.jpg',
+  csHeadshot: '/assets/images/player_avatar_crimson_1796414537733.jpg',
+  heroArena: '/assets/images/hero_esports_arena_1796410698360.jpg',
+  freeFireMax: '/assets/images/game_freefire_max_1796410698302.jpg',
+  trophyCrest: '/assets/images/trophy_champion_crest_1796410699430.jpg',
+  promoCrimsonArena: '/assets/images/hero_esports_arena_1796410698360.jpg',
+  promoSoloRush: '/assets/images/promo_banner_solo_rush_1796414537612.jpg',
+  promoRewardsTrophy: '/assets/images/promo_banner_rewards_trophy_1796414537021.jpg',
+  playerAvatar: '/assets/images/player_avatar_crimson_1796414537733.jpg',
 } as const;
 
 export function getTournamentArtwork(t: { mode?: string; map?: string }): string {

@@ -4,7 +4,7 @@ import { ASSETS } from '../types/esports';
 import { ResilientImage } from './ResilientImage';
 
 const LOADING_STICKER_SRC =
-  '/assets/aistudio/file_00000000fa0481fab27c91e615f49ee1_9b03e9e0.png';
+  '/assets/pwa-512x512.png';
 
 export function SplashScreen() {
   const [fading, setFading] = useState(false);

@@ -83,7 +83,7 @@ export function TournamentListView({
         title: "Legend's eSports Tournament",
         subtitle: `Free Fire MAX custom rooms · Free Entry · ${rewardConfig.freeWinnerRewardProposal} Coins Winner Proposal`,
         cta: user ? 'REGISTER NOW' : 'SIGN IN NOW',
-        image: '/assets/aistudio/file_00000000fa0481fab27c91e615f49ee1_9b03e9e0.png',
+        image: '/assets/pwa-512x512.png',
         action: () => {
           if (!user) setAuthModalOpen(true);
           else {
@@ -250,7 +250,7 @@ export function TournamentListView({
             <div className="w-11 h-11 rounded-2xl p-[2px] bg-gradient-to-br from-green-400 via-lime-400 to-amber-400 shadow-[0_6px_18px_rgba(34,197,94,0.28)] shrink-0">
               <div className="w-full h-full rounded-[14px] overflow-hidden bg-slate-950">
                 <ResilientImage
-                  src="/assets/aistudio/file_00000000fa0481fab27c91e615f49ee1_9b03e9e0.png"
+                  src="/assets/pwa-512x512.png"
                   alt="Important Arena Icon"
                   className="w-full h-full object-cover object-center"
                   fallbackLabel="IMP"

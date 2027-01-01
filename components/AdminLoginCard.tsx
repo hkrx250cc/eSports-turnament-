@@ -75,7 +75,7 @@ export function AdminLoginCard() {
     <section className="bg-white border-2 border-green-500 rounded-3xl overflow-hidden max-w-md mx-auto shadow-xl shadow-green-500/15">
       <div className="relative h-48 overflow-hidden bg-emerald-50">
         <img
-          src="/assets/aistudio/ae292de1443d98ebe7e79182c1dc0bf7_7d5253b9.jpg"
+          src="/assets/images/legends_esports_logo_1796411919303.jpg"
           alt="Owner Admin Login Sticker"
           className="w-full h-full object-cover object-top select-none"
         />
