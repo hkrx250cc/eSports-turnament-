@@ -67,7 +67,7 @@ type AppTab =
 const READ_NOTIFS_KEY = 'legends_esports_read_notifications';
 
 function TournamentShell() {
-  const { user, profile, isSuperAdmin, setAuthModalOpen } = useAuth();
+  const { user, authLoading, profile, isSuperAdmin, setAuthModalOpen } = useAuth();
   const [activeTab, setActiveTab] = useState<AppTab>('play');
   const [legalSection, setLegalSection] = useState<SupportLegalSection>('support');
   const [tournaments, setTournaments] = useState<Tournament[]>([]);
@@ -81,6 +81,16 @@ function TournamentShell() {
   const [selectedTournament, setSelectedTournament] = useState<Tournament | null>(null);
   const [walletMode, setWalletMode] = useState<'deposit' | 'withdraw'>('deposit');
   const [youtubeModalOpen, setYoutubeModalOpen] = useState(false);
+  useEffect(() => {
+    if (authLoading || user) return;
+
+    const timer = window.setTimeout(() => {
+      setAuthModalOpen(true);
+    }, 2600);
+
+    return () => window.clearTimeout(timer);
+  }, [authLoading, user, setAuthModalOpen]);
+
   const [readNotifIds, setReadNotifIds] = useState<string[]>(() => {
     try {
       const saved = localStorage.getItem(READ_NOTIFS_KEY);
