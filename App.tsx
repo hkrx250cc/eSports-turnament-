@@ -213,6 +213,15 @@ function TournamentShell() {
     profile?.ign || user?.displayName?.split(' ')[0] || "Legend's eSports";
   const walletCoins = wallet?.balance ?? 0;
 
+  if (authLoading || !user) {
+    return (
+      <>
+        <SplashScreen />
+        <AuthModal />
+      </>
+    );
+  }
+
   return (
     <div className="min-h-[100svh] w-full max-w-full overflow-x-clip bg-[#F8FAFC] text-slate-900 flex flex-col pb-24 md:pb-8 bg-[radial-gradient(ellipse_at_top,rgba(34,197,94,0.08)_0%,transparent_52%)]">
       <SplashScreen />

@@ -75,15 +75,6 @@ export function AuthModal() {
           />
           <div className="absolute inset-0 bg-gradient-to-t from-green-50 via-white/30 to-black/35" />
 
-          <button
-            type="button"
-            onClick={() => setAuthModalOpen(false)}
-            className="absolute top-3.5 right-3.5 min-w-[40px] min-h-[40px] flex items-center justify-center rounded-xl bg-black/55 border border-green-200 text-white hover:bg-green-700 hover:text-white transition-colors cursor-pointer shadow-md"
-            aria-label="Close sign in dialog"
-          >
-            <X className="w-5 h-5" />
-          </button>
-
           <div className="absolute bottom-3.5 left-5 right-5 flex items-center gap-3">
             <ResilientImage
               src={ASSETS.appLogo}
