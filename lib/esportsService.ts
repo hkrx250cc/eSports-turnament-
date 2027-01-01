@@ -423,7 +423,7 @@ export async function joinTournament(input: JoinTournamentInput): Promise<void> 
         playerIgn: cleanIgn,
         gameUid: cleanGameUid,
         teammates: cleanTeammates,
-        status: 'pending',
+        status: 'approved',
         slotNumber: 0,
         createdAt: serverTimestamp(),
         updatedAt: serverTimestamp(),

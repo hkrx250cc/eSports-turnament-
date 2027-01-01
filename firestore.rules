@@ -673,7 +673,7 @@ service cloud.firestore {
           isValidRegistration(incoming(), tournamentId, registrationId) &&
           isOwner(registrationId) &&
           isAccountActive() &&
-          incoming().status == 'pending' &&
+          incoming().status == 'approved' &&
           incoming().slotNumber == 0 &&
           incoming().createdAt == request.time &&
           incoming().updatedAt == request.time &&
