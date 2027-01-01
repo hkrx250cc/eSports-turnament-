@@ -16,6 +16,7 @@ import {
   writeBatch,
 } from 'firebase/firestore';
 import { db, handleFirestoreError, OperationType } from './firebase';
+import { getFunctions, httpsCallable } from 'firebase/functions';
 import {
   AccountStatus,
   AppRewardConfig,
@@ -363,7 +364,6 @@ export interface JoinTournamentInput {
 }
 
 export async function joinTournament(input: JoinTournamentInput): Promise<void> {
-  const { tournament, userId } = input;
   const cleanIgn = sanitizeString(input.playerIgn, VALIDATION_LIMITS.ignMax);
   const cleanGameUid = sanitizeString(input.gameUid, VALIDATION_LIMITS.gameUidMax);
   const cleanTeam = sanitizeString(input.teamName || '', VALIDATION_LIMITS.squadNameMax);
@@ -372,76 +372,17 @@ export async function joinTournament(input: JoinTournamentInput): Promise<void> 
     .filter(Boolean)
     .slice(0, VALIDATION_LIMITS.teammatesMax);
 
-  if (cleanIgn.length < VALIDATION_LIMITS.ignMin) {
-    throw new Error('In-Game Name must be at least 2 characters.');
-  }
-  if (cleanGameUid.length < VALIDATION_LIMITS.gameUidMin) {
-    throw new Error('Game UID / Character ID must be at least 4 characters.');
-  }
+  if (cleanIgn.length < VALIDATION_LIMITS.ignMin) throw new Error('In-Game Name must be at least 2 characters.');
+  if (cleanGameUid.length < VALIDATION_LIMITS.gameUidMin) throw new Error('Game UID / Character ID must be at least 4 characters.');
 
-  const tournRef = doc(db, 'tournaments', tournament.tournamentId);
-  const regRef = doc(db, 'tournaments', tournament.tournamentId, 'registrations', userId);
-
-  try {
-    await runTransaction(db, async (tx) => {
-      const tournSnap = await tx.get(tournRef);
-      if (!tournSnap.exists()) {
-        throw new Error('Tournament no longer exists.');
-      }
-      const freshTourn = tournSnap.data() as Tournament;
-      if (
-        (freshTourn.entryType && freshTourn.entryType !== 'free') ||
-        Number(freshTourn.entryFee || 0) > 0
-      ) {
-        throw new Error('Paid tournaments require secure server-side payment processing.');
-      }
-
-      if (freshTourn.status !== 'upcoming') {
-        throw new Error('Registration is closed for this tournament.');
-      }
-      if (freshTourn.joinedCount >= freshTourn.maxSlots) {
-        throw new Error('All slots are full for this tournament.');
-      }
-
-      const existingReg = await tx.get(regRef);
-      if (existingReg.exists()) {
-        throw new Error('You have already registered for this tournament.');
-      }
-
-      tx.update(tournRef, {
-        joinedCount: freshTourn.joinedCount + 1,
-        updatedAt: serverTimestamp(),
-      });
-
-      const regPayload: Record<string, unknown> = {
-        registrationId: userId,
-        tournamentId: freshTourn.tournamentId,
-        tournamentTitle: sanitizeString(freshTourn.title, VALIDATION_LIMITS.titleMax),
-        game: freshTourn.game,
-        mode: freshTourn.mode,
-        userId,
-        playerIgn: cleanIgn,
-        gameUid: cleanGameUid,
-        teammates: cleanTeammates,
-        status: 'approved',
-        slotNumber: 0,
-        createdAt: serverTimestamp(),
-        updatedAt: serverTimestamp(),
-      };
-      if (cleanTeam) regPayload.teamName = cleanTeam;
-
-      tx.set(regRef, regPayload);
-    });
-  } catch (error) {
-    if (error instanceof Error && !error.message.toLowerCase().includes('permission')) {
-      throw error;
-    }
-    handleFirestoreError(
-      error,
-      OperationType.WRITE,
-      `tournaments/${tournament.tournamentId}/registrations/${userId}`
-    );
-  }
+  const join = httpsCallable(getFunctions(undefined, 'asia-east1'), 'joinTournament');
+  await join({
+    tournamentId: input.tournament.tournamentId,
+    playerIgn: cleanIgn,
+    gameUid: cleanGameUid,
+    teamName: cleanTeam,
+    teammates: cleanTeammates,
+  });
 }
 
 export async function submitWinnerVerification(input: {
