@@ -5,391 +5,1339 @@
       "description": "Private player account details containing PII, game identifiers, and admin-managed account status.",
       "type": "object",
       "properties": {
-        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "email": { "type": "string", "format": "email", "maxLength": 200 },
-        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
-        "ign": { "type": "string", "minLength": 2, "maxLength": 32 },
-        "freeFireUid": { "type": "string", "maxLength": 24 },
-        "bgmiId": { "type": "string", "maxLength": 24 },
-        "preferredGame": { "type": "string", "enum": ["Free Fire MAX", "BGMI/PUBG Mobile"] },
-        "preferredMode": { "type": "string", "enum": ["Solo", "Duo", "Squad", "CS Headshot"] },
-        "squadName": { "type": "string", "maxLength": 40 },
-        "phone": { "type": "string", "maxLength": 20 },
-        "accountStatus": { "type": "string", "enum": ["active", "suspended"] },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "updatedAt": { "type": "string", "format": "date-time" }
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "ign": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32
+        },
+        "freeFireUid": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "preferredGame": {
+          "type": "string",
+          "enum": [
+            "Free Fire MAX"
+          ]
+        },
+        "preferredMode": {
+          "type": "string",
+          "enum": [
+            "Solo",
+            "Duo",
+            "Squad",
+            "CS Headshot"
+          ]
+        },
+        "squadName": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "accountStatus": {
+          "type": "string",
+          "enum": [
+            "active",
+            "suspended"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
       },
-      "required": ["uid", "email", "displayName", "ign", "preferredGame", "preferredMode", "createdAt", "updatedAt"]
+      "required": [
+        "uid",
+        "email",
+        "displayName",
+        "ign",
+        "preferredGame",
+        "preferredMode",
+        "createdAt",
+        "updatedAt"
+      ]
     },
     "PublicProfile": {
       "title": "PublicProfile",
       "description": "Publicly readable esports profile, kill tracking, leaderboard statistics, and status without PII.",
       "type": "object",
       "properties": {
-        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "ign": { "type": "string", "minLength": 2, "maxLength": 32 },
-        "squadName": { "type": "string", "maxLength": 40 },
-        "preferredGame": { "type": "string", "enum": ["Free Fire MAX", "BGMI/PUBG Mobile"] },
-        "freeFireUid": { "type": "string", "maxLength": 24 },
-        "bgmiId": { "type": "string", "maxLength": 24 },
-        "accountStatus": { "type": "string", "enum": ["active", "suspended"] },
-        "matchesPlayed": { "type": "number" },
-        "wins": { "type": "number" },
-        "totalKills": { "type": "number" },
-        "totalPoints": { "type": "number" },
-        "updatedAt": { "type": "string", "format": "date-time" }
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ign": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32
+        },
+        "squadName": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "preferredGame": {
+          "type": "string",
+          "enum": [
+            "Free Fire MAX"
+          ]
+        },
+        "freeFireUid": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "accountStatus": {
+          "type": "string",
+          "enum": [
+            "active",
+            "suspended"
+          ]
+        },
+        "matchesPlayed": {
+          "type": "number"
+        },
+        "wins": {
+          "type": "number"
+        },
+        "totalKills": {
+          "type": "number"
+        },
+        "totalPoints": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
       },
-      "required": ["uid", "ign", "preferredGame", "matchesPlayed", "wins", "totalKills", "totalPoints", "updatedAt"]
+      "required": [
+        "uid",
+        "ign",
+        "preferredGame",
+        "matchesPlayed",
+        "wins",
+        "totalKills",
+        "totalPoints",
+        "updatedAt"
+      ]
     },
     "PlayerWallet": {
       "title": "PlayerWallet",
       "description": "Player wallet balance and verified reward/deposit/withdrawal totals controlled exclusively by verified Super Admin or server backend.",
       "type": "object",
       "properties": {
-        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "balance": { "type": "number" },
-        "totalRewardsEarned": { "type": "number" },
-        "totalDeposited": { "type": "number" },
-        "totalWithdrawn": { "type": "number" },
-        "upiId": { "type": "string", "maxLength": 80 },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "updatedAt": { "type": "string", "format": "date-time" }
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "balance": {
+          "type": "number"
+        },
+        "totalRewardsEarned": {
+          "type": "number"
+        },
+        "totalDeposited": {
+          "type": "number"
+        },
+        "totalWithdrawn": {
+          "type": "number"
+        },
+        "upiId": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
       },
-      "required": ["uid", "balance", "totalRewardsEarned", "totalDeposited", "totalWithdrawn", "createdAt", "updatedAt"]
+      "required": [
+        "uid",
+        "balance",
+        "totalRewardsEarned",
+        "totalDeposited",
+        "totalWithdrawn",
+        "createdAt",
+        "updatedAt"
+      ]
     },
     "WalletTransaction": {
       "title": "WalletTransaction",
       "description": "Auditable wallet ledger records for reward credits, deposit verification requests (demo or live gateway), and withdrawal requests.",
       "type": "object",
       "properties": {
-        "txId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "userIgn": { "type": "string", "minLength": 2, "maxLength": 32 },
-        "type": { "type": "string", "enum": ["reward_credit", "deposit_request", "withdrawal_request", "admin_adjustment"] },
-        "amount": { "type": "number" },
-        "status": { "type": "string", "enum": ["pending_verification", "approved", "rejected"] },
-        "referenceCode": { "type": "string", "minLength": 2, "maxLength": 100 },
-        "note": { "type": "string", "maxLength": 240 },
-        "adminNote": { "type": "string", "maxLength": 240 },
-        "paymentMode": { "type": "string", "enum": ["demo", "gateway_live"] },
-        "gatewayOrderId": { "type": "string", "maxLength": 100 },
-        "idempotencyKey": { "type": "string", "minLength": 6, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "gatewayVerified": { "type": "boolean" },
-        "tournamentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "processedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "updatedAt": { "type": "string", "format": "date-time" }
+        "txId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userIgn": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "reward_credit",
+            "deposit_request",
+            "withdrawal_request",
+            "admin_adjustment"
+          ]
+        },
+        "amount": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending_verification",
+            "approved",
+            "rejected"
+          ]
+        },
+        "referenceCode": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "adminNote": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "paymentMode": {
+          "type": "string",
+          "enum": [
+            "demo",
+            "gateway_live"
+          ]
+        },
+        "gatewayOrderId": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "idempotencyKey": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "gatewayVerified": {
+          "type": "boolean"
+        },
+        "tournamentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "processedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
       },
-      "required": ["txId", "userId", "userIgn", "type", "amount", "status", "referenceCode", "createdAt", "updatedAt"]
+      "required": [
+        "txId",
+        "userId",
+        "userIgn",
+        "type",
+        "amount",
+        "status",
+        "referenceCode",
+        "createdAt",
+        "updatedAt"
+      ]
     },
     "DepositRef": {
       "title": "DepositRef",
       "description": "Immutable idempotency and duplicate-reference lock created atomically alongside deposit requests.",
       "type": "object",
       "properties": {
-        "refKey": { "type": "string", "minLength": 6, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "txId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "paymentMode": { "type": "string", "enum": ["demo", "gateway_live"] },
-        "createdAt": { "type": "string", "format": "date-time" }
+        "refKey": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "txId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "paymentMode": {
+          "type": "string",
+          "enum": [
+            "demo",
+            "gateway_live"
+          ]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
       },
-      "required": ["refKey", "userId", "txId", "paymentMode", "createdAt"]
+      "required": [
+        "refKey",
+        "userId",
+        "txId",
+        "paymentMode",
+        "createdAt"
+      ]
     },
     "AppRewardConfig": {
       "title": "AppRewardConfig",
       "description": "Super Admin proposed reward configuration, legal lock toggle for paid tournaments and real-money deposits, and AdMob unit settings.",
       "type": "object",
       "properties": {
-        "configId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "freeWinnerRewardProposal": { "type": "number" },
-        "paidEntryProposal": { "type": "number" },
-        "paidPerKillProposal": { "type": "number" },
-        "paidWinnerBonusProposal": { "type": "number" },
-        "paidSectionLocked": { "type": "boolean" },
-        "realMoneyEnabled": { "type": "boolean" },
-        "legalLockReason": { "type": "string", "maxLength": 240 },
-        "adMobEnabled": { "type": "boolean" },
-        "adMobBannerUnitId": { "type": "string", "maxLength": 80 },
-        "adMobInterstitialUnitId": { "type": "string", "maxLength": 80 },
-        "merchantUpiId": { "type": "string", "maxLength": 80 },
-        "apkDownloadUrl": { "type": "string", "maxLength": 300 },
-        "apkVersion": { "type": "string", "maxLength": 24 },
-        "youtubeLiveUrl": { "type": "string", "maxLength": 300 },
-        "youtubeLiveLabel": { "type": "string", "maxLength": 40 },
-        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
-        "updatedAt": { "type": "string", "format": "date-time" }
+        "configId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "freeWinnerRewardProposal": {
+          "type": "number"
+        },
+        "paidEntryProposal": {
+          "type": "number"
+        },
+        "paidPerKillProposal": {
+          "type": "number"
+        },
+        "paidWinnerBonusProposal": {
+          "type": "number"
+        },
+        "paidSectionLocked": {
+          "type": "boolean"
+        },
+        "realMoneyEnabled": {
+          "type": "boolean"
+        },
+        "legalLockReason": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "adMobEnabled": {
+          "type": "boolean"
+        },
+        "adMobBannerUnitId": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "adMobInterstitialUnitId": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "merchantUpiId": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "apkDownloadUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "apkVersion": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "youtubeLiveUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "youtubeLiveLabel": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
       },
-      "required": ["configId", "freeWinnerRewardProposal", "paidEntryProposal", "paidPerKillProposal", "paidWinnerBonusProposal", "paidSectionLocked", "legalLockReason", "adMobEnabled", "updatedBy", "updatedAt"]
+      "required": [
+        "configId",
+        "freeWinnerRewardProposal",
+        "paidEntryProposal",
+        "paidPerKillProposal",
+        "paidWinnerBonusProposal",
+        "paidSectionLocked",
+        "legalLockReason",
+        "adMobEnabled",
+        "updatedBy",
+        "updatedAt"
+      ]
     },
     "Sponsorship": {
       "title": "Sponsorship",
       "description": "Sponsor advertisements and brand partner placements managed by the Super Admin.",
       "type": "object",
       "properties": {
-        "sponsorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "brandName": { "type": "string", "minLength": 2, "maxLength": 60 },
-        "tagline": { "type": "string", "minLength": 4, "maxLength": 160 },
-        "tier": { "type": "string", "enum": ["Title Sponsor", "Official Partner", "Community Ad"] },
-        "placement": { "type": "string", "enum": ["arena_banner", "schedule_spotlight", "leaderboard_partner"] },
-        "gameFocus": { "type": "string", "enum": ["All Games", "Free Fire MAX", "BGMI/PUBG Mobile"] },
-        "rewardPerk": { "type": "string", "maxLength": 80 },
-        "ctaLabel": { "type": "string", "minLength": 2, "maxLength": 32 },
-        "targetUrl": { "type": "string", "minLength": 8, "maxLength": 300 },
-        "isActive": { "type": "boolean" },
-        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "updatedAt": { "type": "string", "format": "date-time" }
+        "sponsorId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "brandName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 60
+        },
+        "tagline": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 160
+        },
+        "tier": {
+          "type": "string",
+          "enum": [
+            "Title Sponsor",
+            "Official Partner",
+            "Community Ad"
+          ]
+        },
+        "placement": {
+          "type": "string",
+          "enum": [
+            "arena_banner",
+            "schedule_spotlight",
+            "leaderboard_partner"
+          ]
+        },
+        "gameFocus": {
+          "type": "string",
+          "enum": [
+            "All Games",
+            "Free Fire MAX"
+          ]
+        },
+        "rewardPerk": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "ctaLabel": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32
+        },
+        "targetUrl": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 300
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
       },
-      "required": ["sponsorId", "brandName", "tagline", "tier", "placement", "gameFocus", "ctaLabel", "targetUrl", "isActive", "createdBy", "createdAt", "updatedAt"]
+      "required": [
+        "sponsorId",
+        "brandName",
+        "tagline",
+        "tier",
+        "placement",
+        "gameFocus",
+        "ctaLabel",
+        "targetUrl",
+        "isActive",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
     },
     "NotificationItem": {
       "title": "NotificationItem",
       "description": "Official arena announcements, schedule alerts, and result notices published by the Super Admin.",
       "type": "object",
       "properties": {
-        "notificationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "title": { "type": "string", "minLength": 3, "maxLength": 80 },
-        "message": { "type": "string", "minLength": 4, "maxLength": 300 },
-        "category": { "type": "string", "enum": ["Tournament", "Room Alert", "Results", "Policy & Legal"] },
-        "audience": { "type": "string", "enum": ["all", "Free Fire MAX", "BGMI/PUBG Mobile"] },
-        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
-        "createdAt": { "type": "string", "format": "date-time" }
+        "notificationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 80
+        },
+        "message": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 300
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Tournament",
+            "Room Alert",
+            "Results",
+            "Policy & Legal"
+          ]
+        },
+        "audience": {
+          "type": "string",
+          "enum": [
+            "all",
+            "Free Fire MAX"
+          ]
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
       },
-      "required": ["notificationId", "title", "message", "category", "audience", "createdBy", "createdAt"]
+      "required": [
+        "notificationId",
+        "title",
+        "message",
+        "category",
+        "audience",
+        "createdBy",
+        "createdAt"
+      ]
     },
     "WinnerVerification": {
       "title": "WinnerVerification",
       "description": "Player winner proof submission and Super Admin verification status for tournament winners.",
       "type": "object",
       "properties": {
-        "verificationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "tournamentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "tournamentTitle": { "type": "string", "minLength": 3, "maxLength": 100 },
-        "game": { "type": "string", "enum": ["Free Fire MAX", "BGMI/PUBG Mobile"] },
-        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "playerIgn": { "type": "string", "minLength": 2, "maxLength": 32 },
-        "placement": { "type": "number" },
-        "kills": { "type": "number" },
-        "proofReference": { "type": "string", "minLength": 4, "maxLength": 200 },
-        "screenshotDataUrl": { "type": "string", "maxLength": 450000 },
-        "screenshotMime": { "type": "string", "enum": ["image/jpeg", "image/png"] },
-        "screenshotFileName": { "type": "string", "maxLength": 120 },
-        "proposedRewardAmount": { "type": "number" },
-        "status": { "type": "string", "enum": ["pending_review", "verified", "rejected"] },
-        "verifiedPlacement": { "type": "number" },
-        "verifiedKills": { "type": "number" },
-        "isWinner": { "type": "boolean" },
-        "leaderboardUpdated": { "type": "boolean" },
-        "adminNote": { "type": "string", "maxLength": 200 },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "updatedAt": { "type": "string", "format": "date-time" }
+        "verificationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "tournamentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "tournamentTitle": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 100
+        },
+        "game": {
+          "type": "string",
+          "enum": [
+            "Free Fire MAX"
+          ]
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "playerIgn": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32
+        },
+        "placement": {
+          "type": "number"
+        },
+        "kills": {
+          "type": "number"
+        },
+        "proofReference": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 200
+        },
+        "screenshotDataUrl": {
+          "type": "string",
+          "maxLength": 450000
+        },
+        "screenshotMime": {
+          "type": "string",
+          "enum": [
+            "image/jpeg",
+            "image/png"
+          ]
+        },
+        "screenshotFileName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "proposedRewardAmount": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending_review",
+            "verified",
+            "rejected"
+          ]
+        },
+        "verifiedPlacement": {
+          "type": "number"
+        },
+        "verifiedKills": {
+          "type": "number"
+        },
+        "isWinner": {
+          "type": "boolean"
+        },
+        "leaderboardUpdated": {
+          "type": "boolean"
+        },
+        "adminNote": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
       },
-      "required": ["verificationId", "tournamentId", "tournamentTitle", "game", "userId", "playerIgn", "placement", "kills", "proofReference", "proposedRewardAmount", "status", "createdAt", "updatedAt"]
+      "required": [
+        "verificationId",
+        "tournamentId",
+        "tournamentTitle",
+        "game",
+        "userId",
+        "playerIgn",
+        "placement",
+        "kills",
+        "proofReference",
+        "proposedRewardAmount",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
     },
     "SupportTicket": {
       "title": "SupportTicket",
       "description": "Player support tickets and Super Admin resolution replies.",
       "type": "object",
       "properties": {
-        "ticketId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "userIgn": { "type": "string", "minLength": 2, "maxLength": 32 },
-        "userEmail": { "type": "string", "format": "email", "maxLength": 200 },
-        "category": { "type": "string", "enum": ["Room Issue", "Kill & Result Dispute", "Account & IGN", "Sponsorship", "General"] },
-        "subject": { "type": "string", "minLength": 3, "maxLength": 100 },
-        "message": { "type": "string", "minLength": 8, "maxLength": 600 },
-        "status": { "type": "string", "enum": ["open", "in_review", "resolved"] },
-        "adminReply": { "type": "string", "maxLength": 400 },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "updatedAt": { "type": "string", "format": "date-time" }
+        "ticketId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userIgn": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32
+        },
+        "userEmail": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Room Issue",
+            "Kill & Result Dispute",
+            "Account & IGN",
+            "Sponsorship",
+            "General"
+          ]
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 100
+        },
+        "message": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 600
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "open",
+            "in_review",
+            "resolved"
+          ]
+        },
+        "adminReply": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
       },
-      "required": ["ticketId", "userId", "userIgn", "userEmail", "category", "subject", "message", "status", "createdAt", "updatedAt"]
+      "required": [
+        "ticketId",
+        "userId",
+        "userIgn",
+        "userEmail",
+        "category",
+        "subject",
+        "message",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
     },
     "Tournament": {
       "title": "Tournament",
-      "description": "Free Fire MAX or BGMI/PUBG Mobile tournament configuration.",
+      "description": "Free Fire MAX only tournament configuration.",
       "type": "object",
       "properties": {
-        "tournamentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "title": { "type": "string", "minLength": 3, "maxLength": 100 },
-        "game": { "type": "string", "enum": ["Free Fire MAX", "BGMI/PUBG Mobile"] },
-        "mode": { "type": "string", "enum": ["Solo", "Duo", "Squad", "CS Headshot"] },
-        "map": { "type": "string", "minLength": 2, "maxLength": 40 },
-        "entryType": { "type": "string", "enum": ["free", "paid"] },
-        "entryFee": { "type": "number" },
-        "perKillReward": { "type": "number" },
-        "winnerPrize": { "type": "number" },
-        "sponsorName": { "type": "string", "maxLength": 60 },
-        "rewardSummary": { "type": "string", "minLength": 2, "maxLength": 80 },
-        "maxSlots": { "type": "number" },
-        "joinedCount": { "type": "number" },
-        "scheduledAt": { "type": "string", "maxLength": 40 },
-        "status": { "type": "string", "enum": ["upcoming", "live", "completed", "cancelled"] },
-        "rules": { "type": "string", "maxLength": 1200 },
-        "roomReleased": { "type": "boolean" },
-        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128 },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "updatedAt": { "type": "string", "format": "date-time" }
+        "tournamentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 100
+        },
+        "game": {
+          "type": "string",
+          "enum": [
+            "Free Fire MAX"
+          ]
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "Solo",
+            "Duo",
+            "Squad",
+            "CS Headshot"
+          ]
+        },
+        "map": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 40
+        },
+        "entryType": {
+          "type": "string",
+          "enum": [
+            "free",
+            "paid"
+          ]
+        },
+        "entryFee": {
+          "type": "number"
+        },
+        "perKillReward": {
+          "type": "number"
+        },
+        "winnerPrize": {
+          "type": "number"
+        },
+        "sponsorName": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "rewardSummary": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "maxSlots": {
+          "type": "number"
+        },
+        "joinedCount": {
+          "type": "number"
+        },
+        "scheduledAt": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "upcoming",
+            "live",
+            "completed",
+            "cancelled"
+          ]
+        },
+        "rules": {
+          "type": "string",
+          "maxLength": 1200
+        },
+        "roomReleased": {
+          "type": "boolean"
+        },
+        "createdBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
       },
-      "required": ["tournamentId", "title", "game", "mode", "map", "rewardSummary", "maxSlots", "joinedCount", "scheduledAt", "status", "rules", "roomReleased", "createdBy", "createdAt", "updatedAt"]
+      "required": [
+        "tournamentId",
+        "title",
+        "game",
+        "mode",
+        "map",
+        "rewardSummary",
+        "maxSlots",
+        "joinedCount",
+        "scheduledAt",
+        "status",
+        "rules",
+        "roomReleased",
+        "createdBy",
+        "createdAt",
+        "updatedAt"
+      ]
     },
     "RoomCredentials": {
       "title": "RoomCredentials",
       "description": "Private lobby room ID and password accessible only to approved participants and the Super Admin.",
       "type": "object",
       "properties": {
-        "roomId": { "type": "string", "minLength": 1, "maxLength": 40 },
-        "roomPassword": { "type": "string", "minLength": 1, "maxLength": 40 },
-        "serverRegion": { "type": "string", "maxLength": 40 },
-        "notes": { "type": "string", "maxLength": 300 },
-        "isReleased": { "type": "boolean" },
-        "updatedAt": { "type": "string", "format": "date-time" }
+        "roomId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "roomPassword": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "serverRegion": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "isReleased": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
       },
-      "required": ["roomId", "roomPassword", "serverRegion", "isReleased", "updatedAt"]
+      "required": [
+        "roomId",
+        "roomPassword",
+        "serverRegion",
+        "isReleased",
+        "updatedAt"
+      ]
     },
     "Registration": {
       "title": "Registration",
       "description": "Player or squad registration for a tournament.",
       "type": "object",
       "properties": {
-        "registrationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "tournamentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "tournamentTitle": { "type": "string", "minLength": 3, "maxLength": 100 },
-        "game": { "type": "string", "enum": ["Free Fire MAX", "BGMI/PUBG Mobile"] },
-        "mode": { "type": "string", "enum": ["Solo", "Duo", "Squad", "CS Headshot"] },
-        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "playerIgn": { "type": "string", "minLength": 2, "maxLength": 32 },
-        "gameUid": { "type": "string", "minLength": 4, "maxLength": 24 },
-        "teamName": { "type": "string", "maxLength": 40 },
-        "teammates": { "type": "array", "maxLength": 3 },
-        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
-        "slotNumber": { "type": "number" },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "updatedAt": { "type": "string", "format": "date-time" }
+        "registrationId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "tournamentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "tournamentTitle": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 100
+        },
+        "game": {
+          "type": "string",
+          "enum": [
+            "Free Fire MAX"
+          ]
+        },
+        "mode": {
+          "type": "string",
+          "enum": [
+            "Solo",
+            "Duo",
+            "Squad",
+            "CS Headshot"
+          ]
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "playerIgn": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32
+        },
+        "gameUid": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 24
+        },
+        "teamName": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "teammates": {
+          "type": "array",
+          "maxLength": 3
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "approved",
+            "rejected"
+          ]
+        },
+        "slotNumber": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
       },
-      "required": ["registrationId", "tournamentId", "tournamentTitle", "game", "mode", "userId", "playerIgn", "gameUid", "teammates", "status", "slotNumber", "createdAt", "updatedAt"]
+      "required": [
+        "registrationId",
+        "tournamentId",
+        "tournamentTitle",
+        "game",
+        "mode",
+        "userId",
+        "playerIgn",
+        "gameUid",
+        "teammates",
+        "status",
+        "slotNumber",
+        "createdAt",
+        "updatedAt"
+      ]
     },
     "MatchResult": {
       "title": "MatchResult",
       "description": "Official Super Admin published placement, kills, leaderboard points, and winner verification marker.",
       "type": "object",
       "properties": {
-        "resultId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "tournamentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "tournamentTitle": { "type": "string", "minLength": 3, "maxLength": 100 },
-        "game": { "type": "string", "enum": ["Free Fire MAX", "BGMI/PUBG Mobile"] },
-        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "playerIgn": { "type": "string", "minLength": 2, "maxLength": 32 },
-        "teamName": { "type": "string", "maxLength": 40 },
-        "placement": { "type": "number" },
-        "kills": { "type": "number" },
-        "placementPoints": { "type": "number" },
-        "killPoints": { "type": "number" },
-        "totalPoints": { "type": "number" },
-        "sponsorAward": { "type": "string", "maxLength": 60 },
-        "verifiedWinner": { "type": "boolean" },
-        "publishedBy": { "type": "string", "minLength": 1, "maxLength": 128 },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "updatedAt": { "type": "string", "format": "date-time" }
+        "resultId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "tournamentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "tournamentTitle": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 100
+        },
+        "game": {
+          "type": "string",
+          "enum": [
+            "Free Fire MAX"
+          ]
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "playerIgn": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32
+        },
+        "teamName": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "placement": {
+          "type": "number"
+        },
+        "kills": {
+          "type": "number"
+        },
+        "placementPoints": {
+          "type": "number"
+        },
+        "killPoints": {
+          "type": "number"
+        },
+        "totalPoints": {
+          "type": "number"
+        },
+        "sponsorAward": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "verifiedWinner": {
+          "type": "boolean"
+        },
+        "publishedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
       },
-      "required": ["resultId", "tournamentId", "tournamentTitle", "game", "userId", "playerIgn", "placement", "kills", "placementPoints", "killPoints", "totalPoints", "verifiedWinner", "publishedBy", "createdAt", "updatedAt"]
+      "required": [
+        "resultId",
+        "tournamentId",
+        "tournamentTitle",
+        "game",
+        "userId",
+        "playerIgn",
+        "placement",
+        "kills",
+        "placementPoints",
+        "killPoints",
+        "totalPoints",
+        "verifiedWinner",
+        "publishedBy",
+        "createdAt",
+        "updatedAt"
+      ]
     },
     "ReferralCode": {
       "title": "ReferralCode",
       "description": "Immutable unique invite code mapped to a player UID for the 10-coin-per-referral program.",
       "type": "object",
       "properties": {
-        "code": { "type": "string", "minLength": 4, "maxLength": 24, "pattern": "^[A-Z0-9_\\-]+$" },
-        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "ownerIgn": { "type": "string", "minLength": 2, "maxLength": 32 },
-        "createdAt": { "type": "string", "format": "date-time" }
+        "code": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 24,
+          "pattern": "^[A-Z0-9_\\-]+$"
+        },
+        "ownerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerIgn": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
       },
-      "required": ["code", "ownerUid", "ownerIgn", "createdAt"]
+      "required": [
+        "code",
+        "ownerUid",
+        "ownerIgn",
+        "createdAt"
+      ]
     },
     "Referral": {
       "title": "Referral",
       "description": "Single-use referral record per referred player awarding 10 coins to the referrer upon Super Admin verification.",
       "type": "object",
       "properties": {
-        "referralId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "referredUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "referredIgn": { "type": "string", "minLength": 2, "maxLength": 32 },
-        "referrerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "referrerIgn": { "type": "string", "minLength": 2, "maxLength": 32 },
-        "referrerCode": { "type": "string", "minLength": 4, "maxLength": 24, "pattern": "^[A-Z0-9_\\-]+$" },
-        "rewardAmount": { "type": "number" },
-        "status": { "type": "string", "enum": ["pending_verification", "approved", "rejected"] },
-        "processedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
-        "adminNote": { "type": "string", "maxLength": 240 },
-        "createdAt": { "type": "string", "format": "date-time" },
-        "updatedAt": { "type": "string", "format": "date-time" }
+        "referralId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "referredUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "referredIgn": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32
+        },
+        "referrerUid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "referrerIgn": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 32
+        },
+        "referrerCode": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 24,
+          "pattern": "^[A-Z0-9_\\-]+$"
+        },
+        "rewardAmount": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "pending_verification",
+            "approved",
+            "rejected"
+          ]
+        },
+        "processedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "adminNote": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
       },
-      "required": ["referralId", "referredUid", "referredIgn", "referrerUid", "referrerIgn", "referrerCode", "rewardAmount", "status", "createdAt", "updatedAt"]
+      "required": [
+        "referralId",
+        "referredUid",
+        "referredIgn",
+        "referrerUid",
+        "referrerIgn",
+        "referrerCode",
+        "rewardAmount",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
     }
   },
   "firestore": {
     "/users/{userId}": {
-      "schema": { "$ref": "#/entities/UserPrivateProfile" },
+      "schema": {
+        "$ref": "#/entities/UserPrivateProfile"
+      },
       "description": "Private player account profile isolated to owner and Super Admin."
     },
     "/public_profiles/{userId}": {
-      "schema": { "$ref": "#/entities/PublicProfile" },
+      "schema": {
+        "$ref": "#/entities/PublicProfile"
+      },
       "description": "Public player leaderboard stats and game IGNs without PII."
     },
     "/wallets/{userId}": {
-      "schema": { "$ref": "#/entities/PlayerWallet" },
+      "schema": {
+        "$ref": "#/entities/PlayerWallet"
+      },
       "description": "Player wallet balance and verified payout/reward totals isolated to owner and Super Admin."
     },
     "/wallet_transactions/{txId}": {
-      "schema": { "$ref": "#/entities/WalletTransaction" },
+      "schema": {
+        "$ref": "#/entities/WalletTransaction"
+      },
       "description": "Auditable wallet transactions and Super Admin verification requests."
     },
     "/deposit_refs/{refKey}": {
-      "schema": { "$ref": "#/entities/DepositRef" },
+      "schema": {
+        "$ref": "#/entities/DepositRef"
+      },
       "description": "Immutable idempotency and duplicate-reference lock for deposit requests."
     },
     "/app_config/{configId}": {
-      "schema": { "$ref": "#/entities/AppRewardConfig" },
+      "schema": {
+        "$ref": "#/entities/AppRewardConfig"
+      },
       "description": "Proposed reward configuration, paid section & real-money compliance locks, and AdMob configuration."
     },
     "/sponsorships/{sponsorId}": {
-      "schema": { "$ref": "#/entities/Sponsorship" },
+      "schema": {
+        "$ref": "#/entities/Sponsorship"
+      },
       "description": "Sponsor advertisements and brand partner placements."
     },
     "/notifications/{notificationId}": {
-      "schema": { "$ref": "#/entities/NotificationItem" },
+      "schema": {
+        "$ref": "#/entities/NotificationItem"
+      },
       "description": "Official arena announcements and player alerts."
     },
     "/winner_verifications/{verificationId}": {
-      "schema": { "$ref": "#/entities/WinnerVerification" },
+      "schema": {
+        "$ref": "#/entities/WinnerVerification"
+      },
       "description": "Winner verification submissions and Super Admin approval state."
     },
     "/support_tickets/{ticketId}": {
-      "schema": { "$ref": "#/entities/SupportTicket" },
+      "schema": {
+        "$ref": "#/entities/SupportTicket"
+      },
       "description": "Player support tickets and Super Admin responses."
     },
     "/tournaments/{tournamentId}": {
-      "schema": { "$ref": "#/entities/Tournament" },
-      "description": "Esports tournaments for Free Fire MAX and BGMI/PUBG Mobile."
+      "schema": {
+        "$ref": "#/entities/Tournament"
+      },
+      "description": "Esports tournaments for Free Fire MAX only."
     },
     "/tournaments/{tournamentId}/roomCredentials/{docId}": {
-      "schema": { "$ref": "#/entities/RoomCredentials" },
+      "schema": {
+        "$ref": "#/entities/RoomCredentials"
+      },
       "description": "Private Room ID and Password released only to approved participants."
     },
     "/tournaments/{tournamentId}/registrations/{registrationId}": {
-      "schema": { "$ref": "#/entities/Registration" },
+      "schema": {
+        "$ref": "#/entities/Registration"
+      },
       "description": "Player and squad registrations for each tournament."
     },
     "/tournaments/{tournamentId}/results/{resultId}": {
-      "schema": { "$ref": "#/entities/MatchResult" },
+      "schema": {
+        "$ref": "#/entities/MatchResult"
+      },
       "description": "Official match results published by the Super Admin."
     },
     "/referral_codes/{code}": {
-      "schema": { "$ref": "#/entities/ReferralCode" },
+      "schema": {
+        "$ref": "#/entities/ReferralCode"
+      },
       "description": "Immutable player invite codes for the 10-coin referral program."
     },
     "/referrals/{referralId}": {
-      "schema": { "$ref": "#/entities/Referral" },
+      "schema": {
+        "$ref": "#/entities/Referral"
+      },
       "description": "One-per-player referral claims verified by Super Admin to credit 10 coins."
     }
   }

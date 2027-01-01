@@ -51,15 +51,15 @@ service cloud.firestore {
     // --- Validation Blueprints ---
     function isValidUserPrivateProfile(data, userId) {
       return data.keys().hasAll(['uid', 'email', 'displayName', 'ign', 'preferredGame', 'preferredMode', 'createdAt', 'updatedAt']) &&
-        data.keys().hasOnly(['uid', 'email', 'displayName', 'ign', 'freeFireUid', 'bgmiId', 'preferredGame', 'preferredMode', 'squadName', 'phone', 'accountStatus', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'email', 'displayName', 'ign', 'freeFireUid', 'preferredGame', 'preferredMode', 'squadName', 'phone', 'accountStatus', 'createdAt', 'updatedAt']) &&
         data.uid is string && data.uid == userId && isValidId(data.uid) &&
         data.email is string && data.email.size() >= 3 && data.email.size() <= 200 &&
         data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 80 &&
         data.ign is string && data.ign.size() >= 2 && data.ign.size() <= 32 &&
-        data.preferredGame in ['Free Fire MAX', 'BGMI/PUBG Mobile'] &&
+        data.preferredGame in ['Free Fire MAX'] &&
         data.preferredMode in ['Solo', 'Duo', 'Squad', 'CS Headshot'] &&
         (!('freeFireUid' in data) || (data.freeFireUid is string && data.freeFireUid.size() <= 24)) &&
-        (!('bgmiId' in data) || (data.bgmiId is string && data.bgmiId.size() <= 24)) &&
+
         (!('squadName' in data) || (data.squadName is string && data.squadName.size() <= 40)) &&
         (!('phone' in data) || (data.phone is string && data.phone.size() <= 20)) &&
         (!('accountStatus' in data) || data.accountStatus in ['active', 'suspended']) &&
@@ -69,13 +69,13 @@ service cloud.firestore {
 
     function isValidPublicProfile(data, userId) {
       return data.keys().hasAll(['uid', 'ign', 'preferredGame', 'matchesPlayed', 'wins', 'totalKills', 'totalPoints', 'updatedAt']) &&
-        data.keys().hasOnly(['uid', 'ign', 'squadName', 'preferredGame', 'freeFireUid', 'bgmiId', 'accountStatus', 'matchesPlayed', 'wins', 'totalKills', 'totalPoints', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'ign', 'squadName', 'preferredGame', 'freeFireUid', 'accountStatus', 'matchesPlayed', 'wins', 'totalKills', 'totalPoints', 'updatedAt']) &&
         data.uid is string && data.uid == userId && isValidId(data.uid) &&
         data.ign is string && data.ign.size() >= 2 && data.ign.size() <= 32 &&
-        data.preferredGame in ['Free Fire MAX', 'BGMI/PUBG Mobile'] &&
+        data.preferredGame in ['Free Fire MAX'] &&
         (!('squadName' in data) || (data.squadName is string && data.squadName.size() <= 40)) &&
         (!('freeFireUid' in data) || (data.freeFireUid is string && data.freeFireUid.size() <= 24)) &&
-        (!('bgmiId' in data) || (data.bgmiId is string && data.bgmiId.size() <= 24)) &&
+
         (!('accountStatus' in data) || data.accountStatus in ['active', 'suspended']) &&
         data.matchesPlayed is int && data.matchesPlayed >= 0 && data.matchesPlayed <= 100000 &&
         data.wins is int && data.wins >= 0 && data.wins <= 100000 &&
@@ -160,7 +160,7 @@ service cloud.firestore {
         data.tagline is string && data.tagline.size() >= 4 && data.tagline.size() <= 160 &&
         data.tier in ['Title Sponsor', 'Official Partner', 'Community Ad'] &&
         data.placement in ['arena_banner', 'schedule_spotlight', 'leaderboard_partner'] &&
-        data.gameFocus in ['All Games', 'Free Fire MAX', 'BGMI/PUBG Mobile'] &&
+        data.gameFocus in ['All Games', 'Free Fire MAX'] &&
         (!('rewardPerk' in data) || (data.rewardPerk is string && data.rewardPerk.size() <= 80)) &&
         data.ctaLabel is string && data.ctaLabel.size() >= 2 && data.ctaLabel.size() <= 32 &&
         data.targetUrl is string && data.targetUrl.size() >= 8 && data.targetUrl.size() <= 300 && data.targetUrl.matches('^https://.*') &&
@@ -177,7 +177,7 @@ service cloud.firestore {
         data.title is string && data.title.size() >= 3 && data.title.size() <= 80 &&
         data.message is string && data.message.size() >= 4 && data.message.size() <= 300 &&
         data.category in ['Tournament', 'Room Alert', 'Results', 'Policy & Legal'] &&
-        data.audience in ['all', 'Free Fire MAX', 'BGMI/PUBG Mobile'] &&
+        data.audience in ['all', 'Free Fire MAX'] &&
         data.createdBy is string && isValidId(data.createdBy) &&
         data.createdAt is timestamp;
     }
@@ -188,7 +188,7 @@ service cloud.firestore {
         data.verificationId is string && data.verificationId == verificationId && isValidId(data.verificationId) &&
         data.tournamentId is string && isValidId(data.tournamentId) &&
         data.tournamentTitle is string && data.tournamentTitle.size() >= 3 && data.tournamentTitle.size() <= 100 &&
-        data.game in ['Free Fire MAX', 'BGMI/PUBG Mobile'] &&
+        data.game in ['Free Fire MAX'] &&
         data.userId is string && isValidId(data.userId) &&
         data.playerIgn is string && data.playerIgn.size() >= 2 && data.playerIgn.size() <= 32 &&
         data.placement is int && data.placement >= 1 && data.placement <= 100 &&
@@ -229,7 +229,7 @@ service cloud.firestore {
         data.keys().hasOnly(['tournamentId', 'title', 'game', 'mode', 'map', 'entryType', 'entryFee', 'perKillReward', 'winnerPrize', 'sponsorName', 'rewardSummary', 'maxSlots', 'joinedCount', 'scheduledAt', 'status', 'rules', 'roomReleased', 'createdBy', 'createdAt', 'updatedAt']) &&
         data.tournamentId is string && data.tournamentId == tournamentId && isValidId(data.tournamentId) &&
         data.title is string && data.title.size() >= 3 && data.title.size() <= 100 &&
-        data.game in ['Free Fire MAX', 'BGMI/PUBG Mobile'] &&
+        data.game in ['Free Fire MAX'] &&
         data.mode in ['Solo', 'Duo', 'Squad', 'CS Headshot'] &&
         data.map is string && data.map.size() >= 2 && data.map.size() <= 40 &&
         (!('entryType' in data) || (data.entryType in ['free', 'paid'])) &&
@@ -266,7 +266,7 @@ service cloud.firestore {
         data.registrationId is string && data.registrationId == registrationId && isValidId(data.registrationId) &&
         data.tournamentId is string && data.tournamentId == tournamentId && isValidId(data.tournamentId) &&
         data.tournamentTitle is string && data.tournamentTitle.size() >= 3 && data.tournamentTitle.size() <= 100 &&
-        data.game in ['Free Fire MAX', 'BGMI/PUBG Mobile'] &&
+        data.game in ['Free Fire MAX'] &&
         data.mode in ['Solo', 'Duo', 'Squad', 'CS Headshot'] &&
         data.userId is string && data.userId == registrationId && isValidId(data.userId) &&
         data.playerIgn is string && data.playerIgn.size() >= 2 && data.playerIgn.size() <= 32 &&
@@ -286,7 +286,7 @@ service cloud.firestore {
         data.resultId is string && data.resultId == resultId && isValidId(data.resultId) &&
         data.tournamentId is string && data.tournamentId == tournamentId && isValidId(data.tournamentId) &&
         data.tournamentTitle is string && data.tournamentTitle.size() >= 3 && data.tournamentTitle.size() <= 100 &&
-        data.game in ['Free Fire MAX', 'BGMI/PUBG Mobile'] &&
+        data.game in ['Free Fire MAX'] &&
         data.userId is string && isValidId(data.userId) &&
         data.playerIgn is string && data.playerIgn.size() >= 2 && data.playerIgn.size() <= 32 &&
         (!('teamName' in data) || (data.teamName is string && data.teamName.size() <= 40)) &&
@@ -354,7 +354,7 @@ service cloud.firestore {
         incoming().updatedAt == request.time &&
         (
           isSuperAdmin() ||
-          (isOwner(userId) && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'ign', 'freeFireUid', 'bgmiId', 'preferredGame', 'preferredMode', 'squadName', 'phone', 'updatedAt']))
+          (isOwner(userId) && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'ign', 'freeFireUid', 'preferredGame', 'preferredMode', 'squadName', 'phone', 'updatedAt']))
         );
       allow delete: if isValidId(userId) && isSuperAdmin();
     }
@@ -380,7 +380,7 @@ service cloud.firestore {
         incoming().updatedAt == request.time &&
         (
           isSuperAdmin() ||
-          (isOwner(userId) && incoming().diff(existing()).affectedKeys().hasOnly(['ign', 'squadName', 'preferredGame', 'freeFireUid', 'bgmiId', 'updatedAt']))
+          (isOwner(userId) && incoming().diff(existing()).affectedKeys().hasOnly(['ign', 'squadName', 'preferredGame', 'freeFireUid', 'updatedAt']))
         );
       allow delete: if isValidId(userId) && isSuperAdmin();
     }
@@ -537,7 +537,7 @@ service cloud.firestore {
     // 8. Notifications & Arena Broadcasts
     match /notifications/{notificationId} {
       allow get: if isValidId(notificationId);
-      allow list: if existing().audience in ['all', 'Free Fire MAX', 'BGMI/PUBG Mobile'];
+      allow list: if existing().audience in ['all', 'Free Fire MAX'];
       allow create: if isVerifiedUser() &&
         isValidId(notificationId) &&
         isValidNotification(incoming(), notificationId) &&

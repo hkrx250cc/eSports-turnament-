@@ -14,6 +14,46 @@
       },
       "oauth_client": [
         {
+          "client_id": "778851880881-4fo04ajp0hvv126h4h3khjjf2afptf88.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.hkrx250cc.esports",
+            "certificate_hash": "91b856dc382712a2420f886fe86fe4ec2c5b0509"
+          }
+        },
+        {
+          "client_id": "778851880881-8037j9g6235g6hr03kmth9d6s033ncur.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.hkrx250cc.esports",
+            "certificate_hash": "7a1bbd4b88f589063f73a8ba03759497300c0041"
+          }
+        },
+        {
+          "client_id": "778851880881-atqijbqph0rja2i3anon7e4tnv14jt36.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.hkrx250cc.esports",
+            "certificate_hash": "d6ee1adae07a30eec5cb09bd3e79e109be454eca"
+          }
+        },
+        {
+          "client_id": "778851880881-av9tv5f1uta7fc3qr74ib3usi6s1brua.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.hkrx250cc.esports",
+            "certificate_hash": "a85c865d0b612c049ecb5e65ca834ad266b70c29"
+          }
+        },
+        {
+          "client_id": "778851880881-bli273fmkvefuqtavvdmu7g5torjke83.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.hkrx250cc.esports",
+            "certificate_hash": "7cc6ebd9a4135e4236f98144feadcaaebdc77498"
+          }
+        },
+        {
           "client_id": "778851880881-m11e3ur2v2m5f0aktels77bt2r5q8hc4.apps.googleusercontent.com",
           "client_type": 3
         }
