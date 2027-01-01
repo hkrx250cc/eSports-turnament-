@@ -364,6 +364,7 @@ export interface JoinTournamentInput {
 }
 
 export async function joinTournament(input: JoinTournamentInput): Promise<void> {
+  const { tournament, userId } = input;
   const cleanIgn = sanitizeString(input.playerIgn, VALIDATION_LIMITS.ignMax);
   const cleanGameUid = sanitizeString(input.gameUid, VALIDATION_LIMITS.gameUidMax);
   const cleanTeam = sanitizeString(input.teamName || '', VALIDATION_LIMITS.squadNameMax);
@@ -372,16 +373,66 @@ export async function joinTournament(input: JoinTournamentInput): Promise<void> 
     .filter(Boolean)
     .slice(0, VALIDATION_LIMITS.teammatesMax);
 
-  if (cleanIgn.length < VALIDATION_LIMITS.ignMin) throw new Error('In-Game Name must be at least 2 characters.');
-  if (cleanGameUid.length < VALIDATION_LIMITS.gameUidMin) throw new Error('Game UID / Character ID must be at least 4 characters.');
+  if (cleanIgn.length < VALIDATION_LIMITS.ignMin) throw new Error('Invalid In-Game Name.');
+  if (cleanGameUid.length < VALIDATION_LIMITS.gameUidMin) throw new Error('Invalid Game UID.');
 
-  const join = httpsCallable(getFunctions(undefined, 'asia-east1'), 'joinTournament');
-  await join({
-    tournamentId: input.tournament.tournamentId,
-    playerIgn: cleanIgn,
-    gameUid: cleanGameUid,
-    teamName: cleanTeam,
-    teammates: cleanTeammates,
+  const tournRef = doc(db, 'tournaments', tournament.tournamentId);
+  const regRef = doc(db, 'tournaments', tournament.tournamentId, 'registrations', userId);
+
+  const join = async () => {
+    const callable = httpsCallable(getFunctions(undefined, 'asia-east1'), 'joinTournament');
+    await callable({
+      tournamentId: tournament.tournamentId,
+      playerIgn: cleanIgn,
+      gameUid: cleanGameUid,
+      teamName: cleanTeam,
+      teammates: cleanTeammates,
+    });
+  };
+
+  if (tournament.entryType === 'paid' || Number(tournament.entryFee || 0) > 0) {
+    await join();
+    return;
+  }
+
+  await runTransaction(db, async (tx) => {
+    const tournSnap = await tx.get(tournRef);
+    const regSnap = await tx.get(regRef);
+
+    if (!tournSnap.exists()) throw new Error('Tournament not found.');
+    if (regSnap.exists()) throw new Error('Already registered.');
+
+    const fresh = tournSnap.data() as Tournament;
+
+    if (fresh.status !== 'upcoming') throw new Error('Registration closed.');
+    if (fresh.joinedCount >= fresh.maxSlots) throw new Error('Tournament full.');
+    if (fresh.entryType === 'paid' || Number(fresh.entryFee || 0) > 0) {
+      throw new Error('Paid tournament detected. Refresh and try again.');
+    }
+
+    const registration: Record<string, unknown> = {
+      registrationId: userId,
+      tournamentId: fresh.tournamentId,
+      tournamentTitle: sanitizeString(fresh.title, VALIDATION_LIMITS.titleMax),
+      game: fresh.game,
+      mode: fresh.mode,
+      userId,
+      playerIgn: cleanIgn,
+      gameUid: cleanGameUid,
+      teammates: cleanTeammates,
+      status: 'approved',
+      slotNumber: 0,
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    };
+
+    if (cleanTeam) registration.teamName = cleanTeam;
+
+    tx.set(regRef, registration);
+    tx.update(tournRef, {
+      joinedCount: fresh.joinedCount + 1,
+      updatedAt: serverTimestamp(),
+    });
   });
 }
 
