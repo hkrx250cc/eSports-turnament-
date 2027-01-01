@@ -318,7 +318,7 @@ export function TournamentDetailModal({
           <ResilientImage
             src={getTournamentArtwork(tournament)}
             alt={tournament.title}
-            className="w-full h-full object-cover object-top"
+            className="w-full h-full object-contain bg-black"
             fallbackLabel={tournament.map}
           />
           <div className="absolute inset-0 bg-gradient-to-t from-slate-50 via-white/55 to-black/30" />

@@ -453,7 +453,7 @@ export function TournamentListView({
               <ResilientImage
                 src={ASSETS.fullMapBermuda}
                 alt="Full Map Bermuda"
-                className="w-full h-full object-cover object-center"
+                className="w-full h-full object-contain bg-black"
                 fallbackLabel="FM"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
@@ -500,7 +500,7 @@ export function TournamentListView({
               <ResilientImage
                 src={ASSETS.promoSoloRush}
                 alt="Solo Rush Bermuda"
-                className="w-full h-full object-cover object-top"
+                className="w-full h-full object-contain bg-black"
                 fallbackLabel="SOLO"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
@@ -547,7 +547,7 @@ export function TournamentListView({
               <ResilientImage
                 src={ASSETS.csHeadshot}
                 alt="CS Headshot"
-                className="w-full h-full object-cover object-top"
+                className="w-full h-full object-contain bg-black"
                 fallbackLabel="CS"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/30 to-transparent" />
@@ -747,7 +747,7 @@ export function TournamentListView({
                     <ResilientImage
                       src={getTournamentArtwork(t)}
                       alt={t.title}
-                      className="w-full h-full object-cover object-top"
+                      className="w-full h-full object-contain bg-black"
                       fallbackLabel={t.map}
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/20" />
