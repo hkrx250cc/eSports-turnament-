@@ -60,72 +60,54 @@ export function AuthModal() {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 overflow-y-auto overscroll-contain"
+      className="fixed inset-0 z-[60] bg-black flex flex-col items-center justify-center overflow-hidden"
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-modal-title"
     >
-      <div className="w-full max-w-md bg-white border-2 border-green-200 rounded-3xl overflow-hidden shadow-md shadow-green-500/12">
-        {/* Top Prime Green Login Sticker Hero */}
-        <div className="relative h-60 sm:h-64 overflow-hidden bg-[#F8FAFC]">
-          <img
-            src={LOGIN_STICKER_SRC}
-            alt="Legend's eSports Login Sticker"
-            className="w-full h-full object-cover object-top select-none"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-green-50 via-white/30 to-black/35" />
+      <div className="relative w-full h-full max-w-[560px] flex flex-col items-center justify-center bg-black">
 
-          <div className="absolute bottom-3.5 left-5 right-5 flex items-center gap-3">
-            <ResilientImage
-              src={ASSETS.appLogo}
-              alt="Legend's eSports Logo"
-              className="w-12 h-12 rounded-xl object-cover border-2 border-green-500 shrink-0 shadow-md shadow-green-500/12 bg-black"
-            />
-            <div className="min-w-0">
-              <p className="text-[11px] font-bold tracking-[0.2em] text-green-700 uppercase">
-                Legend&apos;s eSports
-              </p>
-              <h2
-                id="auth-modal-title"
-                className="font-display text-3xl font-extrabold tracking-wide text-white leading-none"
-              >
-                Player Login
-              </h2>
-            </div>
+        <img
+          src="/assets/images/loading_screen_legend_esports.jpg"
+          alt="Legend's eSports"
+          className="absolute inset-0 w-full h-full object-contain select-none"
+        />
+
+        <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-black/30" />
+
+        <div className="absolute bottom-[12%] left-5 right-5 z-10 space-y-4">
+
+          <div className="text-center">
+            <h2 id="auth-modal-title"
+              className="text-3xl font-black tracking-widest text-white">
+              LEGEND'S <span className="text-green-400">ESPORTS</span>
+            </h2>
+            <p className="text-xs tracking-[0.3em] text-green-300 mt-2">
+              ENTER THE BATTLE ARENA
+            </p>
           </div>
-        </div>
-
-        {/* Obsidian & Neon Prime Green Actions */}
-        <div className="p-6 bg-white space-y-4">
-          <p className="text-sm text-slate-800 leading-relaxed">
-            Sign in with your Google account to join Free Fire MAX tournaments, track rankings, and unlock room IDs.
-          </p>
 
           <button
             type="button"
             onClick={handleGoogle}
             disabled={busy}
-            className="neon-btn w-full min-h-[52px] flex items-center justify-center gap-3 rounded-xl font-extrabold text-sm transition-colors cursor-pointer disabled:opacity-60"
+            className="w-full min-h-[58px] flex items-center justify-center gap-3 rounded-2xl border-2 border-green-400 bg-green-500 text-black font-black text-base shadow-[0_0_30px_rgba(34,197,94,0.5)] active:scale-95 transition-all disabled:opacity-60"
           >
-            <span className="w-7 h-7 rounded-lg bg-white flex items-center justify-center shrink-0">
+            <span className="w-7 h-7 rounded-lg bg-white flex items-center justify-center">
               <GoogleMark />
             </span>
-            {busy ? 'Opening Google Sign-In...' : 'Continue with Google'}
+            {busy ? 'CONNECTING...' : 'LOGIN WITH GOOGLE'}
           </button>
 
           {error && (
-            <div className="flex items-start gap-2.5 p-3 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-700 leading-relaxed">
-              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
-              <span>{error}</span>
+            <div className="p-3 rounded-xl bg-red-950/90 border border-red-500 text-sm text-white text-center">
+              {error}
             </div>
           )}
 
-          <div className="flex items-center gap-2.5 p-3.5 rounded-xl bg-white border border-slate-200 text-xs text-slate-500 leading-relaxed">
-            <ShieldCheck className="w-4 h-4 text-green-700 shrink-0" />
-            <span>
-              Verified Google Sign-In only — fast, secure, and password-free.
-            </span>
-          </div>
+          <p className="text-center text-[10px] tracking-widest text-slate-400">
+            SECURE PLAYER AUTHENTICATION
+          </p>
         </div>
       </div>
     </div>
