@@ -623,6 +623,8 @@ service cloud.firestore {
           isSuperAdmin() ||
           (
             isAccountActive() &&
+            (!('entryType' in existing()) || existing().entryType == 'free') &&
+            (!('entryFee' in existing()) || existing().entryFee == 0) &&
             existing().status == 'upcoming' &&
             incoming().diff(existing()).affectedKeys().hasOnly(['joinedCount', 'updatedAt']) &&
             incoming().joinedCount == existing().joinedCount + 1 &&
@@ -676,7 +678,9 @@ service cloud.firestore {
           incoming().createdAt == request.time &&
           incoming().updatedAt == request.time &&
           exists(/databases/$(database)/documents/tournaments/$(tournamentId)) &&
-          get(/databases/$(database)/documents/tournaments/$(tournamentId)).data.status == 'upcoming';
+          get(/databases/$(database)/documents/tournaments/$(tournamentId)).data.status == 'upcoming' &&
+          (!('entryType' in get(/databases/$(database)/documents/tournaments/$(tournamentId)).data) || get(/databases/$(database)/documents/tournaments/$(tournamentId)).data.entryType == 'free') &&
+          (!('entryFee' in get(/databases/$(database)/documents/tournaments/$(tournamentId)).data) || get(/databases/$(database)/documents/tournaments/$(tournamentId)).data.entryFee == 0);
         allow update: if isVerifiedUser() &&
           isValidId(tournamentId) &&
           isValidId(registrationId) &&
